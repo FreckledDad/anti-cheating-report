@@ -3,130 +3,189 @@
 <head>
   <meta charset="utf-8" />
   <title>Anti-Cheating Statistics &ndash; Support</title>
-  <meta name="description" content="Interactive month-over-month view of the Anti-Cheating statistics." />
+  <meta name="description" content="Interactive historical analytics for the Anti-Cheating statistics." />
   <meta content="width=device-width, initial-scale=1.0" name="viewport" />
 
-  <!-- Jagex / Zendesk real stylesheets (load when online, exactly like the live page) -->
   <link rel="stylesheet" href="https://static.zdassets.com/hc/assets/application-9728c5319eba0423daea7e82ae8a1641.css" media="all" id="stylesheet" />
   <link rel="stylesheet" type="text/css" href="https://support.runescape.com/hc/theming_assets/851856/632432/style.css?digest=43947260253713">
   <link rel="icon" type="image/x-icon" href="https://support.runescape.com/hc/theming_assets/01KF09YASWK7PBHNA6YVCW5MWZ">
 
-  <script
-    src="https://code.jquery.com/jquery-3.6.0.min.js"
-    integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4="
-    crossorigin="anonymous">
-  </script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"
+    integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
   <style>
-  /* =========================================================================
-     Scoped dashboard styles. Only affects #acx-dash, so the surrounding
-     Jagex page chrome is untouched. Tuned to the site's own palette.
-     ========================================================================= */
+  /* ===================== Scoped analytics dashboard ===================== */
   #acx-dash {
     --card:#212736; --card-2:#262d40; --line:#3E4759; --border:rgba(155,160,171,0.20);
-    --ink:#ffffff; --ink-2:#B4B8C0; --muted:#9BA0AB; --grid:rgba(155,160,171,0.16);
-    --brand:#245cb4; --cyan:#39ACFF; --cyan-pure:#00ffff; --gold:hsl(37,90%,51%);
-    --sPrev:#4a5470; --sCur:#39ACFF;
+    --ink:#ffffff; --ink-2:#B4B8C0; --muted:#9BA0AB; --grid:rgba(155,160,171,0.14);
+    --brand:#245cb4; --cyan:#39ACFF; --gold:hsl(37,90%,51%);
     --good:#1CE5B6; --good-2:#45F8CD; --goodbg:rgba(28,229,182,0.13);
     --up:#FF7790; --upbg:rgba(233,77,105,0.15);
-    --sh:0 1px 2px rgba(0,0,0,.28),0 8px 22px rgba(0,0,0,.24);
-    color:var(--ink);
-    font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
-    margin-top:8px;
+    --c-macro:#39ACFF; --c-rwt:#1CE5B6; --c-reports:#FFB020; --c-mutes:#B5A1FF; --c-wealth:#FF7790;
+    --sh:0 1px 2px rgba(0,0,0,.28),0 8px 22px rgba(0,0,0,.22);
+    color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; margin-top:8px;
   }
   #acx-dash * { box-sizing:border-box; }
+  /* neutralise the host page's global button styling (some host themes use !important, so we must too) */
+  #acx-dash button { width:auto !important; min-width:0 !important; max-width:none !important; height:auto !important; min-height:0 !important;
+    flex:0 0 auto !important; margin:0 !important; display:inline-flex !important; align-items:center; justify-content:center;
+    line-height:1.2 !important; text-transform:none !important; letter-spacing:normal !important; box-shadow:none;
+    text-align:center; white-space:nowrap; -webkit-appearance:none; appearance:none; float:none !important; }
   #acx-dash .card { background:linear-gradient(180deg,var(--card-2),var(--card));
     border:1px solid var(--border); border-radius:14px; box-shadow:var(--sh); }
-  #acx-dash .sec { font-size:12.5px; letter-spacing:.08em; text-transform:uppercase;
-    color:var(--cyan); font-weight:700; margin:30px 0 14px; display:flex; align-items:center; gap:10px; }
+  #acx-dash .sec { font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--cyan);
+    font-weight:700; margin:26px 0 12px; display:flex; align-items:center; gap:10px; }
   #acx-dash .sec::after { content:""; height:1px; flex:1; background:var(--line); }
 
-  #acx-dash .hero-grid { display:grid; grid-template-columns:1.1fr 1.4fr; gap:16px; margin:8px 0 4px; align-items:stretch; }
-  /* Force the hero and narrative cards to the same height even if the host page CSS
-     overrides grid alignment (otherwise the shorter hero card collapses). */
-  #acx-dash .hero-grid > .card { height:100%; }
-  #acx-dash .hero { padding:24px 26px; position:relative; overflow:hidden; display:flex; flex-direction:column; justify-content:center; }
-  #acx-dash .hero::before { content:""; position:absolute; right:-40px; top:-40px; width:170px; height:170px; border-radius:50%;
-    background:radial-gradient(circle,rgba(28,229,182,.06),transparent 70%); }
-  #acx-dash .hero .lab { color:var(--ink-2); font-size:14px; font-weight:600; }
-  #acx-dash .hero .big { font-size:66px; font-weight:800; letter-spacing:-.03em; line-height:1; margin:12px 0 6px;
-    color:var(--good-2); }
-  #acx-dash .hero .flow { font-size:15px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
-  #acx-dash .hero .flow s { color:var(--muted); text-decoration:none; opacity:.85; }
-  #acx-dash .hero .flow b { color:var(--cyan); }
-  #acx-dash .callout { padding:22px 24px; border-left:3px solid var(--cyan); }
-  #acx-dash .callout .tag { display:inline-block; font-size:12px; font-weight:700; color:var(--good);
-    background:var(--goodbg); padding:3px 10px; border-radius:20px; margin-bottom:12px; }
-  #acx-dash .callout h4 { margin:0 0 9px; font-size:15.5px; color:#fff; }
-  #acx-dash .callout p { margin:0 0 10px; font-size:14px; color:var(--ink-2); line-height:1.5; }
-  #acx-dash .callout p:last-child { margin-bottom:0; }
-  #acx-dash .callout b { color:#fff; }
+  /* intro band */
+  #acx-dash .lead { display:flex; justify-content:space-between; gap:16px; align-items:flex-end; flex-wrap:wrap; margin:6px 0 4px; }
+  #acx-dash .lead h3 { margin:0; font-size:19px; color:#fff; font-weight:750; letter-spacing:-.01em; }
+  #acx-dash .lead p { margin:4px 0 0; font-size:13px; color:var(--ink-2); max-width:620px; line-height:1.5; }
 
-  #acx-dash .kpis { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; }
-  #acx-dash .kpi { padding:16px 16px 15px; position:relative; }
-  #acx-dash .k-label { font-size:12.5px; color:var(--ink-2); font-weight:600; display:flex; align-items:center; gap:5px; }
-  #acx-dash .k-val { font-size:29px; font-weight:750; letter-spacing:-.02em; margin:9px 0 2px; font-variant-numeric:tabular-nums; color:var(--cyan); }
-  #acx-dash .k-prev { font-size:12px; color:var(--muted); font-variant-numeric:tabular-nums; }
-  #acx-dash .chip { display:inline-flex; align-items:center; gap:3px; font-size:12.5px; font-weight:700;
-    padding:3px 9px; border-radius:20px; margin-top:10px; font-variant-numeric:tabular-nums; }
-  #acx-dash .chip.down, #acx-dash .chip.good { color:var(--good); background:var(--goodbg); }
+  /* controls */
+  #acx-dash .dctl { display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin:14px 0 2px; }
+  #acx-dash .seg { display:inline-flex; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:20px; padding:3px; gap:2px; }
+  #acx-dash .seg .lab { font-size:10.5px; color:var(--muted); align-self:center; padding:0 8px 0 10px; letter-spacing:.04em; text-transform:uppercase; }
+  #acx-dash .seg button { font:inherit; font-size:12px !important; font-weight:600 !important; cursor:pointer; border:none !important;
+    background:transparent !important; color:var(--ink-2); padding:5px 12px !important; border-radius:18px !important; transition:.12s; }
+  #acx-dash .seg button[aria-pressed="true"] { background:var(--brand) !important; color:#fff !important; box-shadow:0 1px 4px rgba(36,92,180,.3); }
+  #acx-dash .reset { font:inherit; font-size:12px !important; font-weight:600 !important; cursor:pointer; border:1px solid var(--border) !important; margin-left:auto;
+    background:rgba(255,255,255,.03) !important; color:var(--ink-2) !important; padding:5px 13px !important; border-radius:18px !important; transition:.12s; }
+  #acx-dash .reset:hover { border-color:var(--cyan); color:#fff; }
+  #acx-dash .reset[disabled] { opacity:.4; cursor:default; }
+  /* selection strip: its own full-width line, wraps cleanly, never crowds the controls */
+  #acx-dash .selbar { display:flex; align-items:center; flex-wrap:wrap; gap:7px; margin:10px 0 2px; font-size:12px; color:var(--muted); min-height:24px; }
+  #acx-dash .selbar .lead-txt { color:var(--ink-2); }
+  #acx-dash .pill { display:inline-flex; align-items:center; gap:5px; background:rgba(57,172,255,.12); border:1px solid rgba(57,172,255,.35);
+    color:#cfe8ff; font-size:11px; font-weight:600; padding:2px 9px; border-radius:14px; white-space:nowrap; margin-left:6px; vertical-align:middle; }
+  #acx-dash .pill .x { opacity:.6; }
+
+  /* KPIs */
+  #acx-dash .kpis { display:grid; grid-template-columns:repeat(5,1fr); gap:12px; margin-top:12px; }
+  #acx-dash .kpi { padding:14px 15px 13px; cursor:pointer; transition:.14s; position:relative; }
+  #acx-dash .kpi:hover { border-color:var(--cyan); }
+  #acx-dash .kpi .k-label { font-size:12px; color:var(--ink-2); font-weight:600; display:flex; align-items:center; gap:6px; }
+  #acx-dash .kpi .k-dot { width:9px; height:9px; border-radius:3px; flex:none; }
+  #acx-dash .kpi .k-val { font-size:25px; font-weight:750; letter-spacing:-.02em; margin:8px 0 2px; font-variant-numeric:tabular-nums; color:#fff; }
+  #acx-dash .kpi .k-sub { font-size:11.5px; color:var(--muted); font-variant-numeric:tabular-nums; }
+  #acx-dash .chip { display:inline-flex; align-items:center; gap:3px; font-size:11.5px; font-weight:700; padding:2px 8px;
+    border-radius:16px; margin-top:9px; font-variant-numeric:tabular-nums; }
   #acx-dash .chip.up { color:var(--up); background:var(--upbg); }
-  #acx-dash .chip.note { color:var(--gold); background:rgba(225,187,52,0.15); }
+  #acx-dash .chip.down { color:var(--good); background:var(--goodbg); }
+  #acx-dash .chip.flat { color:var(--muted); background:rgba(155,160,171,.12); }
+  #acx-dash .kpi.sel { border-color:var(--cyan); box-shadow:0 0 0 1px var(--cyan) inset, var(--sh); }
+  #acx-dash .kpi.dim { opacity:.45; }
 
-  #acx-dash .info { display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px;
-    border-radius:50%; border:1px solid var(--muted); color:var(--muted); font-size:9px; font-weight:700; cursor:help; flex:none; font-style:normal; }
-  #acx-dash [data-tip] { position:relative; }
-  #acx-dash [data-tip]:hover::after { content:attr(data-tip); position:absolute; left:50%; bottom:calc(100% + 8px);
-    transform:translateX(-50%); background:#0B111A; color:#fff; border:1px solid var(--line); font-size:12px; font-weight:500;
-    line-height:1.4; padding:9px 11px; border-radius:8px; width:max-content; max-width:230px; white-space:normal; text-align:left;
-    z-index:40; box-shadow:var(--sh); pointer-events:none; }
-  #acx-dash [data-tip]:hover::before { content:""; position:absolute; left:50%; bottom:calc(100% + 4px);
-    transform:translateX(-50%); border:5px solid transparent; border-top-color:var(--line); z-index:40; }
-
-  #acx-dash .charts { display:grid; grid-template-columns:1.35fr 1fr; gap:16px; }
-  #acx-dash .pad { padding:18px 20px 16px; }
-  #acx-dash .pad h4 { margin:0 0 2px; font-size:15.5px; color:#fff; }
-  #acx-dash .csub { margin:0 0 14px; font-size:12.5px; color:var(--muted); }
-  #acx-dash .legend { display:flex; gap:16px; margin:0 0 8px; font-size:12.5px; color:var(--ink-2); }
-  #acx-dash .legend span { display:inline-flex; align-items:center; gap:6px; }
-  #acx-dash .swatch { width:11px; height:11px; border-radius:3px; display:inline-block; }
+  /* grid */
+  #acx-dash .linecard { margin-top:14px; }
+  #acx-dash .botgrid { display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:14px; }
+  #acx-dash .pad { padding:16px 18px 14px; }
+  #acx-dash .pad h4 { margin:0 0 2px; font-size:14.5px; color:#fff; }
+  #acx-dash .csub { margin:0 0 10px; font-size:12px; color:var(--muted); }
   #acx-dash svg { width:100%; height:auto; display:block; overflow:visible; }
-  #acx-dash .bar { transition:opacity .12s,filter .12s; cursor:pointer; }
-  #acx-dash .bar:hover { opacity:.85; filter:brightness(1.1); }
-  #acx-dash .axis-label { fill:var(--muted); font-size:11px; font-variant-numeric:tabular-nums; }
-  #acx-dash .grp-label { fill:var(--ink-2); font-size:12.5px; font-weight:600; }
-  #acx-dash .val-label { fill:var(--cyan); font-size:11px; font-weight:700; font-variant-numeric:tabular-nums; }
 
-  #acx-dash .toolbar { display:flex; gap:8px; margin:4px 0 0; }
-  #acx-dash .toolbar button { font:inherit; font-size:12.5px; font-weight:600; cursor:pointer; border:1px solid var(--border);
-    background:rgba(255,255,255,.03); color:var(--ink-2); padding:6px 13px; border-radius:20px; transition:.12s; }
-  #acx-dash .toolbar button:hover { border-color:var(--cyan); color:#fff; }
-  #acx-dash .toolbar button[aria-pressed="true"] { background:var(--brand); color:#fff; border-color:transparent;
-    box-shadow:0 1px 4px rgba(36,92,180,.30); }
+  /* legend chips (interactive) */
+  #acx-dash .legend { display:flex; flex-wrap:wrap; gap:7px; margin:2px 0 10px; }
+  #acx-dash .lchip { display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:600; color:var(--ink-2);
+    background:rgba(255,255,255,.03); border:1px solid var(--border); padding:4px 10px; border-radius:16px; cursor:pointer; transition:.12s; }
+  #acx-dash .lchip .sw { width:11px; height:11px; border-radius:3px; }
+  #acx-dash .lchip:hover { border-color:var(--cyan); color:#fff; }
+  #acx-dash .lchip[aria-pressed="true"] { background:rgba(57,172,255,.12); border-color:rgba(57,172,255,.5); color:#fff; }
+  #acx-dash .lchip.dim { opacity:.4; }
 
-  #acx-dash table { width:100%; border-collapse:collapse; font-size:13px; margin:0; }
-  #acx-dash th, #acx-dash td { text-align:right; padding:9px 12px; border-bottom:1px solid var(--grid);
-    font-variant-numeric:tabular-nums; background:transparent; border-left:none; border-right:none; border-top:none; }
-  #acx-dash th:first-child, #acx-dash td:first-child { text-align:left; font-variant-numeric:normal; }
-  #acx-dash thead th { color:var(--muted); font-weight:600; font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; }
-  #acx-dash tbody tr:hover { background:rgba(57,172,255,.07); }
-  #acx-dash td .t-down { color:var(--good); font-weight:600; }
-  #acx-dash td .t-up { color:var(--up); font-weight:600; }
-  #acx-dash .group-row td { background:rgba(155,160,171,.09); font-weight:700; font-size:11.5px; text-transform:uppercase;
-    letter-spacing:.04em; color:var(--cyan); text-align:left; }
+  /* chart primitives */
+  #acx-dash .axis-label { fill:var(--muted); font-size:10.5px; font-variant-numeric:tabular-nums; }
+  #acx-dash .grp-label { fill:var(--ink-2); font-size:11.5px; font-weight:600; }
+  #acx-dash .gridline { stroke:var(--grid); stroke-width:1; }
+  #acx-dash .serie-line { fill:none; stroke-width:2.4; transition:opacity .15s; }
+  #acx-dash .serie-line.dim { opacity:.18; }
+  #acx-dash .dot { cursor:pointer; transition:opacity .15s; }
+  #acx-dash .dot.dim { opacity:.18; }
+  #acx-dash .mbar { cursor:pointer; transition:opacity .15s,filter .12s; }
+  #acx-dash .mbar:hover { filter:brightness(1.15); }
+  #acx-dash .mbar.dim { opacity:.3; }
+  #acx-dash .val-label { font-size:10px; font-weight:700; font-variant-numeric:tabular-nums; }
+  #acx-dash .per-tick { cursor:pointer; }
+  #acx-dash .per-tick.sel { fill:#fff; font-weight:700; }
 
-  #acx-tt { position:fixed; pointer-events:none; z-index:9999; opacity:0; background:#0B111A; color:#fff;
-    border:1px solid #3E4759; padding:10px 12px; border-radius:9px; font-size:12px; box-shadow:0 10px 26px rgba(0,0,0,.35);
-    transition:opacity .1s; max-width:240px; line-height:1.5;
+  /* composition fills the whole card height */
+  #acx-dash .compcard { display:flex; flex-direction:column; }
+  #acx-dash #compBody { flex:1 1 auto; display:flex; flex-direction:column; justify-content:center; gap:18px; margin-top:6px; min-height:0; }
+  #acx-dash .comprow { display:flex; align-items:center; gap:12px; cursor:pointer; }
+  #acx-dash .comprow .nm { width:92px; font-size:12.5px; color:var(--ink-2); flex:none; }
+  #acx-dash .comprow .track { flex:1; height:20px; background:rgba(255,255,255,.05); border-radius:10px; overflow:hidden; }
+  #acx-dash .comprow .fillb { height:100%; border-radius:10px; transition:width .25s; }
+  #acx-dash .comprow .vv { width:84px; text-align:right; font-size:12.5px; color:#fff; font-variant-numeric:tabular-nums; flex:none; }
+  #acx-dash .comprow.dim { opacity:.4; }
+  #acx-dash .comprow:hover .nm { color:#fff; }
+
+  /* line card fills its height; chart grows to fill remaining space */
+  #acx-dash .chartwrap { position:relative; height:390px; margin-top:8px; }
+  #acx-dash .chartwrap svg { position:absolute; inset:0; width:100%; height:100%; display:block; overflow:visible; }
+  /* game / account segment toggles above the chart */
+  #acx-dash .lineseg { display:flex; flex-wrap:wrap; align-items:center; gap:6px 14px; margin:2px 0 0; }
+  #acx-dash .seggrp { display:inline-flex; align-items:center; gap:6px; flex:0 0 auto; }
+  #acx-dash .seggrp .seglab { font-size:9px; color:var(--muted); letter-spacing:.07em; text-transform:uppercase; font-weight:700; }
+  #acx-dash .segbar { display:inline-flex; width:auto; flex:0 0 auto; background:rgba(255,255,255,.03); border:1px solid var(--border); border-radius:12px; padding:2px; gap:1px; }
+  #acx-dash .segbar button { font:inherit; font-size:10.5px !important; font-weight:600 !important; cursor:pointer; border:none !important;
+    background:transparent !important; color:var(--muted); padding:2px 9px !important; border-radius:10px !important; transition:.12s; }
+  #acx-dash .segbar button:hover { color:#fff; }
+  #acx-dash .segbar button[aria-pressed="true"] { background:var(--brand) !important; color:#fff !important; }
+  #acx-dash .segnote { font-size:11px; color:var(--muted); font-style:italic; }
+  @media (max-width:600px){ #acx-dash .chartwrap { height:300px; } }
+
+  /* in-depth analysis story */
+  #acx-dash .story { padding:22px 24px 24px; }
+  #acx-dash .story .eyebrow { display:inline-flex; align-items:center; gap:7px; font-size:12.5px; font-weight:700; letter-spacing:.01em;
+    padding:6px 13px; border-radius:20px; margin:0 0 13px; }
+  #acx-dash .story h3 { margin:0 0 14px; font-size:19.5px; font-weight:750; color:#fff; letter-spacing:-.01em; line-height:1.3; }
+  #acx-dash .story .scols { display:grid; grid-template-columns:1fr 1fr; gap:14px 34px; }
+  #acx-dash .story p { margin:0; font-size:14px; line-height:1.72; color:var(--ink-2); }
+  #acx-dash .story p + p { margin-top:13px; }
+  #acx-dash .story p b { color:#fff; font-weight:700; font-variant-numeric:tabular-nums; }
+  #acx-dash .story .em-up { color:var(--up); font-weight:700; } #acx-dash .story .em-dn { color:var(--good-2); font-weight:700; }
+  #acx-dash .story .skicker { margin:16px 0 0; padding-top:14px; border-top:1px solid var(--grid); font-size:13px; color:var(--muted); font-style:italic; }
+  #acx-dash .story .skicker b { color:var(--ink-2); font-style:normal; }
+  @media (max-width:760px){ #acx-dash .story .scols { grid-template-columns:1fr; } }
+
+  /* table (horizontally scrollable with a pinned metric column for many months) */
+  #acx-dash .tablewrap { overflow-x:auto; overflow-y:hidden; }
+  #acx-dash table { width:100%; border-collapse:separate; border-spacing:0; font-size:12.5px; margin:0; }
+  #acx-dash th, #acx-dash td { text-align:right; padding:8px 12px; border-bottom:1px solid var(--grid); font-variant-numeric:tabular-nums;
+    border-left:none; border-right:none; border-top:none; white-space:nowrap; }
+  #acx-dash thead th:not(:first-child), #acx-dash tbody td:not(:first-child) { min-width:84px; }
+  #acx-dash th:first-child, #acx-dash td:first-child { text-align:left; font-variant-numeric:normal; position:sticky; left:0; z-index:2;
+    background:var(--card); min-width:150px; box-shadow:1px 0 0 var(--grid); }
+  #acx-dash .group-row td:first-child { background:#2a3144; }
+  #acx-dash tbody tr.datarow:hover td:first-child { background:#283043; }
+  #acx-dash thead th { color:var(--muted); font-weight:600; font-size:11px; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
+  #acx-dash thead th:first-child { z-index:3; }
+  #acx-dash thead th.colsel { color:var(--cyan); }
+  #acx-dash tbody tr.datarow { cursor:pointer; }
+  #acx-dash tbody tr.datarow:hover { background:rgba(57,172,255,.07); }
+  #acx-dash tbody tr.rowdim { opacity:.32; }
+  #acx-dash tbody tr.rowon td:first-child { color:#fff; }
+  #acx-dash .group-row td { background:rgba(155,160,171,.09); font-weight:700; font-size:10.5px; text-transform:uppercase;
+    letter-spacing:.04em; color:var(--cyan); text-align:left; padding:7px 11px; }
+  #acx-dash .group-row.gdim td { opacity:.4; }
+  #acx-dash td .mom { display:block; font-size:9.5px; font-weight:600; margin-top:1px; font-variant-numeric:tabular-nums; }
+  #acx-dash td .mom.up { color:var(--up); } #acx-dash td .mom.down { color:var(--good); } #acx-dash td .mom.flat { color:var(--muted); }
+  #acx-dash td.colsel { color:#fff; background:rgba(57,172,255,.08); }
+  #acx-dash .kpi .line-tag { position:absolute; top:11px; right:11px; font-size:8.5px; font-weight:800; letter-spacing:.06em; text-transform:uppercase;
+    color:#06243b; background:var(--cyan); border:none; padding:2px 7px; border-radius:9px; line-height:1.3; }
+  #acx-dash .kpi.sel .k-label { padding-right:60px; }
+
+  #acx-tt { position:fixed; pointer-events:none; z-index:9999; opacity:0; background:#0B111A; color:#fff; border:1px solid #3E4759;
+    padding:9px 11px; border-radius:9px; font-size:12px; box-shadow:0 10px 26px rgba(0,0,0,.35); transition:opacity .1s; max-width:260px; line-height:1.5;
     font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif; }
-  #acx-tt b { font-size:13px; color:#fff; }
-  #acx-tt .mut { color:#9BA0AB; }
-  #acx-tt .d { font-weight:700; } #acx-tt .d.down { color:#45F8CD; } #acx-tt .d.up { color:#FF7790; }
+  #acx-tt b { font-size:12.5px; color:#fff; } #acx-tt .mut { color:#9BA0AB; }
+  #acx-tt .d { font-weight:700; } #acx-tt .d.up { color:#FF7790; } #acx-tt .d.down { color:#45F8CD; }
 
-  @media (max-width:860px){
-    #acx-dash .hero-grid, #acx-dash .charts { grid-template-columns:1fr; }
+  @media (max-width:760px){
+    #acx-dash .botgrid { grid-template-columns:1fr; }
+  }
+  @media (max-width:900px){
     #acx-dash .kpis { grid-template-columns:repeat(2,1fr); }
-    #acx-dash .hero .big { font-size:52px; }
   }
   </style>
 </head>
@@ -139,67 +198,38 @@
       <img class="logo-img" src="https://cdn.runescape.com/assets/img/game-ops/icons/jgx-2026.svg" alt="" />
       <svg xmlns="http://www.w3.org/2000/svg" id="logo-chevron" class="logo-chevron" width="24" height="100%"
         viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="square" stroke-linejoin="square">
-        <polyline points="6 9 12 15 18 9" />
-      </svg>
+        <polyline points="6 9 12 15 18 9" /></svg>
     </div>
-    <div class="home-link">
-      <a class="home-container" href="https://support.runescape.com/hc/en-gb">
-        <img src="https://support.runescape.com/hc/theming_assets/01K1ZK0N5CCYVWJP19MVJC9JNK"/>
-      </a>
-    </div>
-    <div class="nav-wrapper">
-      <nav class="user-nav" id="user-nav" aria-expanded="false">
-        <a class="link-container" href="https://support.runescape.com/hc/en-gb/requests/new">
-          <div class="link-container-text">Contact us</div><div class="link-container-highlight"></div>
-        </a>
-        <a class="link-container" href="https://play.runescape.com/" target="_blank">
-          <div class="link-container-text">Play</div><div class="link-container-highlight"></div>
-        </a>
-        <a class="link-container" href="https://support.runescape.com/hc/en-gb/requests">
-          <div class="link-container-text">My requests</div><div class="link-container-highlight"></div>
-        </a>
-      </nav>
-    </div>
-    <div class="header-search-bar-menu-container">
-      <div class="header-search-bar-menu">
-        <button class="dropdown-toggle search-menu" aria-controls="search-overlay"></button>
-        <div class="dropdown-menu search-overlay" role="menu" aria-expanded="false">
-          <div class="search-modal">
-            <button class="dropdown-toggle search-menu-close" aria-controls="search-overlay"></button>
-            <h3>What are you looking for?</h3>
-            <form role="search" class="search" autocomplete="off" action="https://support.runescape.com/hc/en-gb/search" method="get">
-              <input type="search" name="query" placeholder="Search" autocomplete="off" aria-label="Search" />
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-    <div class="header-search-bar-container">
-      <div class="header-search-bar">
+    <div class="home-link"><a class="home-container" href="https://support.runescape.com/hc/en-gb">
+      <img src="https://support.runescape.com/hc/theming_assets/01K1ZK0N5CCYVWJP19MVJC9JNK"/></a></div>
+    <div class="nav-wrapper"><nav class="user-nav" id="user-nav" aria-expanded="false">
+      <a class="link-container" href="https://support.runescape.com/hc/en-gb/requests/new"><div class="link-container-text">Contact us</div><div class="link-container-highlight"></div></a>
+      <a class="link-container" href="https://play.runescape.com/" target="_blank"><div class="link-container-text">Play</div><div class="link-container-highlight"></div></a>
+      <a class="link-container" href="https://support.runescape.com/hc/en-gb/requests"><div class="link-container-text">My requests</div><div class="link-container-highlight"></div></a>
+    </nav></div>
+    <div class="header-search-bar-menu-container"><div class="header-search-bar-menu">
+      <button class="dropdown-toggle search-menu" aria-controls="search-overlay"></button>
+      <div class="dropdown-menu search-overlay" role="menu" aria-expanded="false"><div class="search-modal">
+        <button class="dropdown-toggle search-menu-close" aria-controls="search-overlay"></button>
+        <h3>What are you looking for?</h3>
         <form role="search" class="search" autocomplete="off" action="https://support.runescape.com/hc/en-gb/search" method="get">
-          <input type="search" name="query" placeholder="Search" autocomplete="off" aria-label="Search" />
-        </form>
-      </div>
-    </div>
-    <div class="language-selector-container">
-      <div class="header-language-selector">
-        <button class="dropdown-toggle lang"></button>
-        <span class="dropdown-menu lang" role="menu" aria-expanded="false">
-          <a class="active-menuitem" role="menuitem">English (United Kingdom)</a>
-        </span>
-      </div>
-    </div>
+          <input type="search" name="query" placeholder="Search" autocomplete="off" aria-label="Search" /></form>
+      </div></div>
+    </div></div>
+    <div class="header-search-bar-container"><div class="header-search-bar">
+      <form role="search" class="search" autocomplete="off" action="https://support.runescape.com/hc/en-gb/search" method="get">
+        <input type="search" name="query" placeholder="Search" autocomplete="off" aria-label="Search" /></form>
+    </div></div>
+    <div class="language-selector-container"><div class="header-language-selector">
+      <button class="dropdown-toggle lang"></button>
+      <span class="dropdown-menu lang" role="menu" aria-expanded="false"><a class="active-menuitem" role="menuitem">English (United Kingdom)</a></span>
+    </div></div>
     <div class="icon-menu"></div>
   </header>
 </div>
-<div class="dropdown-holder" id="dropdown-holder">
-  <div class="dropdown-body">
-    <div class="dropdown-container">
-      <div class="dropdown-products" id="dropdown-products"></div>
-      <div class="dropdown-footer" id="dropdown-footer"></div>
-    </div>
-  </div>
-</div>
+<div class="dropdown-holder" id="dropdown-holder"><div class="dropdown-body"><div class="dropdown-container">
+  <div class="dropdown-products" id="dropdown-products"></div><div class="dropdown-footer" id="dropdown-footer"></div>
+</div></div></div>
 <div class="psa-container" id="psa-container"></div>
 
 <!-- ============================ MAIN ============================ -->
@@ -207,13 +237,11 @@
   <div class="small-hero"><div class="small-hero-inner"></div></div>
   <div class="container-divider"></div>
   <div class="container">
-    <nav class="sub-nav">
-      <ol class="breadcrumbs">
-        <li title="Support"><a href="https://support.runescape.com/hc/en-gb">Support</a></li>
-        <li title="News and Safety"><a href="https://support.runescape.com/hc/en-gb/categories/200835065-News-and-Safety">News and Safety</a></li>
-        <li title="Announcements"><a href="https://support.runescape.com/hc/en-gb/sections/202029605-Announcements">Announcements</a></li>
-      </ol>
-    </nav>
+    <nav class="sub-nav"><ol class="breadcrumbs">
+      <li title="Support"><a href="https://support.runescape.com/hc/en-gb">Support</a></li>
+      <li title="News and Safety"><a href="https://support.runescape.com/hc/en-gb/categories/200835065-News-and-Safety">News and Safety</a></li>
+      <li title="Announcements"><a href="https://support.runescape.com/hc/en-gb/sections/202029605-Announcements">Announcements</a></li>
+    </ol></nav>
     <div class="category-container">
       <div class="side-nav" id="new-nav"></div>
       <div class="article-container" id="article-container">
@@ -229,342 +257,569 @@
           <hr />
           <div class="game-version-container"></div>
           <div class="read-time"></div>
-          <section class="article-info">
-            <div class="article-content">
-              <div class="article-body" id="article-body">
+          <section class="article-info"><div class="article-content"><div class="article-body" id="article-body">
 
-                <!-- ===== ORIGINAL INTRO (unchanged) ===== -->
-                <aside><p>This page contains the previous month and year to date statistics for the Anti-Cheating team.</p></aside>
-                <p>Looking for the Player Support Statistics? <a href="https://support.runescape.com/hc/en-gb/articles/34686319959441-Player-Support-Anti-Cheating-Statistics">Check out this page.</a></p>
+            <aside><p>This page contains the previous month and year to date statistics for the Anti-Cheating team.</p></aside>
+            <p>Looking for the Player Support Statistics? <a href="https://support.runescape.com/hc/en-gb/articles/34686319959441-Player-Support-Anti-Cheating-Statistics">Check out this page.</a></p>
 
-                <!-- ===== EVERYTHING BELOW REPLACED WITH INTERACTIVE METRICS ===== -->
-                <div id="acx-dash">
-
-                  <div class="hero-grid">
-                    <div class="card hero">
-                      <div class="lab">Total macro bans, all games</div>
-                      <div class="big">+22.3%</div>
-                      <div class="flow"><s>162,035</s> &nbsp;&rarr;&nbsp; <b>198,249</b> &nbsp;in November</div>
-                    </div>
-                    <div class="card callout">
-                      <span class="tag">&#9650; The botting surge accelerates</span>
-                      <h4>A second straight rise, now across both games</h4>
-                      <p>Macro bans rose another <b>22.3%</b> in November (162,035 to 198,249), the second monthly increase in a row. October's wave was mostly OSRS, but this month both games climbed hard: OSRS up <b>21.6%</b> and RS up <b>26.5%</b>. The rise is still almost entirely free-to-play bots.</p>
-                      <p>Free-to-play bans jumped <b>26.2%</b> and F2P's share of all bans reached <b>90.0%</b>, up from 87.2%. The other enforcement lines moved the other way: RWT bans fell 20.0%, report actions fell 26.9%, and wealth removed dropped again (OSRS 2.98T, down 24.7%). The picture is a growing wave of low-value free-to-play bots being cleared, rather than action against high-value gold farming.</p>
-                    </div>
-                  </div>
-
-                  <div class="sec">Key metrics &middot; November 2026 vs October 2026</div>
-                  <div class="kpis" id="kpis"></div>
-
-                  <div class="sec">Where the bans landed</div>
-                  <div class="charts">
-                    <div class="card pad">
-                      <h4>Macro bans by account type</h4>
-                      <p class="csub" id="c1sub">RS + OSRS combined &middot; hover any bar for detail</p>
-                      <div class="toolbar" role="group" aria-label="Chart view">
-                        <button data-view="type" aria-pressed="true">By account type</button>
-                        <button data-view="game" aria-pressed="false">By game</button>
-                      </div>
-                      <div class="legend">
-                        <span><i class="swatch" style="background:#4a5470"></i>October 2026</span>
-                        <span><i class="swatch" style="background:#39ACFF"></i>November 2026</span>
-                      </div>
-                      <svg id="barchart" viewBox="0 0 560 300" role="img" aria-label="Grouped bar chart of macro bans"></svg>
-                    </div>
-                    <div class="card pad">
-                      <h4>The composition shift</h4>
-                      <p class="csub">F2P share of all macro bans</p>
-                      <div id="donuts" style="display:flex; gap:10px; justify-content:space-around; margin-top:22px;"></div>
-                      <p style="font-size:12.5px; color:#B4B8C0; margin:20px 2px 0; line-height:1.5;">
-                        F2P's share of macro bans climbed again, to <b style="color:#fff">90.0%</b> from <b style="color:#fff">87.2%</b>, as the free-to-play bot wave that started in October kept growing across both games. Members bans edged down 3.7%, so almost all of the extra volume is free-to-play.
-                      </p>
-                    </div>
-                  </div>
-
-                  <div class="sec">Full breakdown</div>
-                  <div class="card pad" style="padding-top:6px;">
-                    <table id="datatable">
-                      <thead><tr><th>Metric</th><th>October 2026</th><th>November 2026</th><th>Change</th><th>%</th></tr></thead>
-                      <tbody></tbody>
-                    </table>
-                  </div>
-
-                  <p style="font-size:11.5px; color:#9BA0AB; margin:22px 0 0; line-height:1.55;">
-                    <b style="color:#B4B8C0;">Source:</b> Official RuneScape Anti-Cheating Statistics pages for October 2026 and November 2026. Year-to-date figures begin 1 January 2026. &ldquo;Macro bans&rdquo; means botting and automation; &ldquo;RWT&rdquo; means real-world trading. Wealth-removed values are in in-game GP (B = billion, T = trillion).
-                  </p>
+            <!-- ======================= DASHBOARD ======================= -->
+            <div id="acx-dash">
+              <div class="lead">
+                <div>
+                  <h3>Enforcement analytics</h3>
+                  <p>Every published month in one view. Select any line, point, segment or tile and the whole page cross-filters to it. Roll the whole picture up to quarters, and read each month against the one before it.</p>
                 </div>
-
-                <p> </p>
-                <p><strong>A note from the team about bots:</strong></p>
-                <p>While the bots are persistent we are seeing an overall decline due to our efforts. The average age of bots is falling as is the average level.</p>
-                <p> </p>
-                <p>Check out the 2025 Statistics here: <a href="https://support.runescape.com/hc/en-gb/articles/42633177667217-2025-Player-Support-Anti-Cheating-Statistics" target="_blank" rel="noopener noreferrer">2025 Player Support &amp; Anti-Cheating Statistics</a></p>
-
               </div>
-              <div class="article-attachments"><ul class="attachments"></ul></div>
+
+              <div class="dctl">
+                <div class="seg" data-ctl="gran"><span class="lab">View</span>
+                  <button data-v="month" aria-pressed="true">Monthly</button>
+                  <button data-v="quarter" aria-pressed="false">Quarterly</button>
+                </div>
+                <button class="reset" id="resetBtn" disabled>Reset filters</button>
+              </div>
+              <div class="selbar" id="selbar"><span id="selText">Showing all months</span></div>
+
+              <div class="kpis" id="kpis"></div>
+
+              <div class="card pad linecard">
+                <h4 id="lineTitle">Macro bans over time</h4>
+                <p class="csub" id="lineSub">Click a metric tile above to plot a different category; click a point to filter to that month.</p>
+                <div class="lineseg" id="lineSeg"></div>
+                <div class="chartwrap"><svg id="lineChart" viewBox="0 0 720 340" role="img" aria-label="Category trend line chart"></svg></div>
+              </div>
+
+              <div class="botgrid">
+                <div class="card pad">
+                  <h4 id="momTitle">Change vs previous period</h4>
+                  <p class="csub" id="momSub"></p>
+                  <svg id="momChart" viewBox="0 0 372 250" role="img" aria-label="Period-over-period change"></svg>
+                </div>
+                <div class="card pad compcard">
+                  <h4 id="compTitle">Composition</h4>
+                  <p class="csub" id="compSub"></p>
+                  <div id="compBody"></div>
+                </div>
+              </div>
+
+              <div class="sec" id="storySec">Monthly analysis</div>
+              <div class="card story" id="story"></div>
+
+              <div class="sec">Full breakdown</div>
+              <div class="card pad" style="padding-top:6px;">
+                <div class="tablewrap"><table id="dtable"><thead id="dthead"></thead><tbody id="dtbody"></tbody></table></div>
+              </div>
+
+              <p style="font-size:11.5px; color:#9BA0AB; margin:18px 0 0; line-height:1.55;">
+                <b style="color:#B4B8C0;">Source:</b> Official RuneScape Anti-Cheating Statistics pages, July to November 2026. Year-to-date figures begin 1 January 2026. &ldquo;Macro bans&rdquo; means botting and automation; &ldquo;RWT&rdquo; means real-world trading. Wealth-removed values are in in-game GP (B = billion, T = trillion). New months are added as they are published.
+              </p>
             </div>
-          </section>
-          <footer>
-            <div class="article-return-to-top">
-              <a href="#article-container">Return to top <span class="icon-arrow-up"></span></a>
-            </div>
-          </footer>
+
+            <p> </p>
+            <p><strong>A note from the team about bots:</strong></p>
+            <p>While the bots are persistent we are seeing an overall decline due to our efforts. The average age of bots is falling as is the average level.</p>
+            <p> </p>
+            <p>Check out the 2025 Statistics here: <a href="https://support.runescape.com/hc/en-gb/articles/42633177667217-2025-Player-Support-Anti-Cheating-Statistics" target="_blank" rel="noopener noreferrer">2025 Player Support &amp; Anti-Cheating Statistics</a></p>
+
+          </div></div></section>
+          <footer><div class="article-return-to-top"><a href="#article-container">Return to top <span class="icon-arrow-up"></span></a></div></footer>
         </article>
       </div>
     </div>
   </div>
 
-  <div class="article-votes">
-    <h3>Is this article helpful?</h3>
+  <div class="article-votes"><h3>Is this article helpful?</h3>
     <div class="article-votes-controls" role="radiogroup">
       <button type="button" class="article-vote-up" aria-label="This article was helpful" aria-pressed="false">Yes</button>
       <button type="button" class="article-vote-down" aria-label="This article was not helpful" aria-pressed="false">No</button>
-    </div>
-  </div>
-
-  <div class="still-stuck-container no-margin">
-    <div class="bg"><div class="particles">
-      <div class="particles-layer particles-layer-1"></div>
-      <div class="particles-layer particles-layer-2"></div>
     </div></div>
-    <section>
-      <h2>Chat with us Live!</h2>
-      <p class="need-help-sub_heading">Got a question? Looking for a specific form or article?<br>Talk to the team or get instant AI help.</p>
-      <button class="button blue">
-        <h3>Talk To Us</h3>
-        <img src="https://support.runescape.com/hc/theming_assets/01KEH6H43H2H2F0FWQQ61A23NK"/>
-      </button>
-      <p class="need-help-description">Live chat available <span id="start-time">1pm</span>-<span id="end-time">10pm</span> (<span id="timezone">GMT</span>)<br>AI chat available 24/7</p>
-    </section>
-  </div>
 
-  <section class="article-relatives">
-    <section class="related-articles">
-      <h2 class="related-articles-title">Related articles</h2>
-      <ul>
-        <li><a href="https://support.runescape.com/hc/en-gb/articles/34686319959441-Player-Support-Anti-Cheating-Statistics">Player Support Statistics</a></li>
-        <li><a href="https://support.runescape.com/hc/en-gb/articles/42633177667217-2025-Player-Support-Anti-Cheating-Statistics">2025 Player Support &amp; Anti-Cheating Statistics</a></li>
-        <li><a href="#" onclick="return false">[30-NOV] We are experiencing an extremely high volume of requests</a></li>
-        <li><a href="#" onclick="return false">[28-NOV] Act &amp; Keep Your Account Safe</a></li>
-        <li><a href="https://support.runescape.com/hc/en-gb/articles/43699154194705-Managing-Subscriptions">Managing Subscriptions</a></li>
-      </ul>
-    </section>
-  </section>
+  <div class="still-stuck-container no-margin"><div class="bg"><div class="particles">
+    <div class="particles-layer particles-layer-1"></div><div class="particles-layer particles-layer-2"></div></div></div>
+    <section><h2>Chat with us Live!</h2>
+      <p class="need-help-sub_heading">Got a question? Looking for a specific form or article?<br>Talk to the team or get instant AI help.</p>
+      <button class="button blue"><h3>Talk To Us</h3><img src="https://support.runescape.com/hc/theming_assets/01KEH6H43H2H2F0FWQQ61A23NK"/></button>
+      <p class="need-help-description">Live chat available <span id="start-time">1pm</span>-<span id="end-time">10pm</span> (<span id="timezone">GMT</span>)<br>AI chat available 24/7</p>
+    </section></div>
+
+  <section class="article-relatives"><section class="related-articles"><h2 class="related-articles-title">Related articles</h2><ul>
+    <li><a href="https://support.runescape.com/hc/en-gb/articles/34686319959441-Player-Support-Anti-Cheating-Statistics">Player Support Statistics</a></li>
+    <li><a href="https://support.runescape.com/hc/en-gb/articles/42633177667217-2025-Player-Support-Anti-Cheating-Statistics">2025 Player Support &amp; Anti-Cheating Statistics</a></li>
+    <li><a href="#" onclick="return false">[30-NOV] We are experiencing an extremely high volume of requests</a></li>
+    <li><a href="#" onclick="return false">[28-NOV] Act &amp; Keep Your Account Safe</a></li>
+    <li><a href="https://support.runescape.com/hc/en-gb/articles/43699154194705-Managing-Subscriptions">Managing Subscriptions</a></li>
+  </ul></section></section>
 </main>
 
-<!-- ============================ FOOTER ============================ -->
-<footer class="footer">
-  <div class="footer-inner">
-    <div class="footer-left">
-      <img src="https://support.runescape.com/hc/theming_assets/01KHBP18HQH84QKC8JKKR2ZPHR" class="jgx-logo" alt="Jagex Ltd" />
-      <p>Copyright © 1999 - <span id="copy-date"></span> Jagex Ltd. 220 Science Park, Cambridge, CB4 0WA, UK</p>
-      <div class="icons">
-        <a href="https://www.facebook.com/Jagex" target="_blank"><img src="https://support.runescape.com/hc/theming_assets/01K1ZK0KWWXVXSW63Q0KF8S9V8" alt="Facebook" /></a>
-        <a href="https://x.com/Jagex" target="_blank"><img src="https://support.runescape.com/hc/theming_assets/01K1ZK0K3AACKTFPG8BBGRDGC1" alt="X" /></a>
-        <a href="https://www.instagram.com/lifeatjagex/" target="_blank"><img src="https://support.runescape.com/hc/theming_assets/01K1ZK0NB2VAC5481XD216DDVJ" alt="Instagram" /></a>
-      </div>
-    </div>
-    <div class="footer-center">
-      <a href="https://www.jagex.com/"><img src="https://support.runescape.com/hc/theming_assets/01KF0DD9XGHHT987X2WH870B2W" alt="Support Help Centre home page" /></a>
-    </div>
-    <div class="footer-right">
-      <div class="footer-top-links">
-        <a href="https://www.jagex.com/careers">Careers</a>
-        <a href="https://www.jagex.com/social-impact-esg">Charity</a>
-      </div>
-      <div class="footer-bottom-links">
-        <a href="https://legal.jagex.com/docs/annual-reports/gender-pay-gap-reports">Gender Pay Gap Report</a>
-        <a href="https://legal.jagex.com/docs/annual-reports/modern-slavery-act-transparency-statement">Modern Slavery Act Transparency Statement</a>
-        <a href="https://legal.jagex.com/docs/terms">Terms &amp; Conditions</a>
-        <a href="https://legal.jagex.com/docs/policies/privacy">Privacy Policy</a>
-        <a href="https://www.jagex.com/cookies">Cookie Policy</a>
-      </div>
+<footer class="footer"><div class="footer-inner">
+  <div class="footer-left">
+    <img src="https://support.runescape.com/hc/theming_assets/01KHBP18HQH84QKC8JKKR2ZPHR" class="jgx-logo" alt="Jagex Ltd" />
+    <p>Copyright © 1999 - <span id="copy-date"></span> Jagex Ltd. 220 Science Park, Cambridge, CB4 0WA, UK</p>
+    <div class="icons">
+      <a href="https://www.facebook.com/Jagex" target="_blank"><img src="https://support.runescape.com/hc/theming_assets/01K1ZK0KWWXVXSW63Q0KF8S9V8" alt="Facebook" /></a>
+      <a href="https://x.com/Jagex" target="_blank"><img src="https://support.runescape.com/hc/theming_assets/01K1ZK0K3AACKTFPG8BBGRDGC1" alt="X" /></a>
+      <a href="https://www.instagram.com/lifeatjagex/" target="_blank"><img src="https://support.runescape.com/hc/theming_assets/01K1ZK0NB2VAC5481XD216DDVJ" alt="Instagram" /></a>
     </div>
   </div>
-</footer>
+  <div class="footer-center"><a href="https://www.jagex.com/"><img src="https://support.runescape.com/hc/theming_assets/01KF0DD9XGHHT987X2WH870B2W" alt="Support Help Centre home page" /></a></div>
+  <div class="footer-right">
+    <div class="footer-top-links"><a href="https://www.jagex.com/careers">Careers</a><a href="https://www.jagex.com/social-impact-esg">Charity</a></div>
+    <div class="footer-bottom-links">
+      <a href="https://legal.jagex.com/docs/annual-reports/gender-pay-gap-reports">Gender Pay Gap Report</a>
+      <a href="https://legal.jagex.com/docs/annual-reports/modern-slavery-act-transparency-statement">Modern Slavery Act Transparency Statement</a>
+      <a href="https://legal.jagex.com/docs/terms">Terms &amp; Conditions</a>
+      <a href="https://legal.jagex.com/docs/policies/privacy">Privacy Policy</a>
+      <a href="https://www.jagex.com/cookies">Cookie Policy</a>
+    </div>
+  </div>
+</div></footer>
 
 <div id="acx-tt"></div>
 
-<!-- ===== Minimal Jagex header scripts (dropdown, copyright) ===== -->
 <script>
-  const turnOffDrop = function () { $("#logo-chevron").removeClass("active"); $("#dropdown-holder").removeClass("drop"); };
-  const toggleDrop = function () { $("#dropdown-holder").toggleClass("drop"); $("#logo-chevron").toggleClass("active"); };
-  const dropdownProducts = {
-    products: [
-      { title:"RuneScape", icon:"https://cdn.runescape.com/assets/img/game-ops/icons/rs-2026.svg", url:"https://play.runescape.com", position:1 },
-      { title:"Old School RuneScape", icon:"https://cdn.runescape.com/assets/img/game-ops/icons/os.svg", url:"https://play.runescape.com", position:2 },
-      { title:"RuneScape: Dragonwilds", icon:"https://cdn.runescape.com/game-ops/icons/rsdw.svg", url:"https://store.steampowered.com/app/1374490/RuneScape_Dragonwilds", position:3 },
-      { title:"Melvor Idle", icon:"https://cdn.runescape.com/assets/img/game-ops/icons/melvor.svg", url:"https://melvoridle.com", position:4 },
-    ],
-    footer: [
-      { title:"Jagex.com", url:"https://www.jagex.com", class:"dropdown-footer-jgx", position:0 },
-      { title:"Launcher", url:"https://www.jagex.com/launcher", class:"dropdown-footer-download", position:1 },
-      { title:"Service Status", url:"#", class:"dropdown-footer-activity", position:-1 },
-    ]
-  };
-  const maxDisplay = window.innerWidth > 768 ? 4 : dropdownProducts.products.length;
-  const sortedDropdownProducts = dropdownProducts.products.sort((a,b)=>a.position-b.position).filter(p=>p.position>=0);
-  const createDropdownProduct = p => `<a href=${p.url} target="_blank" class="dropdown-product-link"><div class="dropdown-brand"><div class="brand-container-icon" style="background-image:url(${p.icon});"></div><div class="brand-container-title">${p.title}</div></div></a>`;
-  const supportProduct = () => `<a href="https://help.jagex.com" class="dropdown-product-link"><div class="dropdown-brand jgx-card" style="hyphens:auto;"><div class="brand-container-icon"></div><div class="brand-container-title">Jagex Support</div></div></a><div class="dropdown-divider-container"><div class="dropdown-divider"></div>`;
-  const displayFooter = links => links.forEach(t=>$("#dropdown-footer").append(`<a href="${t.url}" target="_blank" class="${t.class}">${t.title}</a>`));
-  const displayProducts = list => {
-    $("#dropdown-products").prepend(supportProduct());
-    list.forEach((t,i)=> i<maxDisplay && $("#dropdown-products").append(createDropdownProduct(t)));
-    displayFooter(dropdownProducts.footer.sort((a,b)=>a.position-b.position).filter(f=>f.position>=0));
-  };
-  $(document).ready(function(){
-    displayProducts(sortedDropdownProducts);
-    $('#copy-date').text(new Date().getFullYear());
-    const words = $("#article-body").text().split(" ").length;
-    $(".read-time").text(Math.max(1,Math.ceil(words/130)) + " min read").css("visibility","visible");
-    if($(".article-vote-up")[0]) $(".article-vote-up")[0].innerText = "Yes";
-    if($(".article-vote-down")[0]) $(".article-vote-down")[0].innerText = "No";
-  });
-  $(document).on("click", function (event) {
-    if (!($(".dropdown-holder").has(event.target).length || $(".logo").has(event.target).length)) turnOffDrop();
-    if (!$(event.target).closest('.dropdown-toggle, .user-nav, .dropdown-menu').length) {
-      $(".dropdown-menu[aria-expanded=true]").attr("aria-expanded","false");
-      $(".user-nav[aria-expanded=true]").attr("aria-expanded","false");
-    }
-  });
-  $(".dropdown-toggle").on("click", function (event) {
-    $(".dropdown-menu[aria-expanded=true]").not($(this).siblings(".dropdown-menu")).attr("aria-expanded","false");
-    turnOffDrop();
-    $(this).siblings(".dropdown-menu").attr("aria-expanded", (i,v)=> v==="false");
-    event.stopPropagation();
-  });
-  $(".icon-menu").on("click", function (event) {
-    $(".dropdown-menu[aria-expanded=true]").attr("aria-expanded","false");
-    turnOffDrop();
-    $(".user-nav").attr("aria-expanded", (i,v)=> v==="false");
-    event.stopPropagation();
-  });
+  const turnOffDrop=function(){$("#logo-chevron").removeClass("active");$("#dropdown-holder").removeClass("drop");};
+  const toggleDrop=function(){$("#dropdown-holder").toggleClass("drop");$("#logo-chevron").toggleClass("active");};
+  const dropdownProducts={products:[
+    {title:"RuneScape",icon:"https://cdn.runescape.com/assets/img/game-ops/icons/rs-2026.svg",url:"https://play.runescape.com",position:1},
+    {title:"Old School RuneScape",icon:"https://cdn.runescape.com/assets/img/game-ops/icons/os.svg",url:"https://play.runescape.com",position:2},
+    {title:"RuneScape: Dragonwilds",icon:"https://cdn.runescape.com/game-ops/icons/rsdw.svg",url:"https://store.steampowered.com/app/1374490/RuneScape_Dragonwilds",position:3},
+    {title:"Melvor Idle",icon:"https://cdn.runescape.com/assets/img/game-ops/icons/melvor.svg",url:"https://melvoridle.com",position:4}],
+    footer:[{title:"Jagex.com",url:"https://www.jagex.com",class:"dropdown-footer-jgx",position:0},
+    {title:"Launcher",url:"https://www.jagex.com/launcher",class:"dropdown-footer-download",position:1},
+    {title:"Service Status",url:"#",class:"dropdown-footer-activity",position:-1}]};
+  const maxDisplay=window.innerWidth>768?4:dropdownProducts.products.length;
+  const sortedDropdownProducts=dropdownProducts.products.sort((a,b)=>a.position-b.position).filter(p=>p.position>=0);
+  const createDropdownProduct=p=>`<a href=${p.url} target="_blank" class="dropdown-product-link"><div class="dropdown-brand"><div class="brand-container-icon" style="background-image:url(${p.icon});"></div><div class="brand-container-title">${p.title}</div></div></a>`;
+  const supportProduct=()=>`<a href="https://help.jagex.com" class="dropdown-product-link"><div class="dropdown-brand jgx-card" style="hyphens:auto;"><div class="brand-container-icon"></div><div class="brand-container-title">Jagex Support</div></div></a><div class="dropdown-divider-container"><div class="dropdown-divider"></div>`;
+  const displayFooter=links=>links.forEach(t=>$("#dropdown-footer").append(`<a href="${t.url}" target="_blank" class="${t.class}">${t.title}</a>`));
+  const displayProducts=list=>{$("#dropdown-products").prepend(supportProduct());list.forEach((t,i)=>i<maxDisplay&&$("#dropdown-products").append(createDropdownProduct(t)));displayFooter(dropdownProducts.footer.sort((a,b)=>a.position-b.position).filter(f=>f.position>=0));};
+  $(document).ready(function(){displayProducts(sortedDropdownProducts);$('#copy-date').text(new Date().getFullYear());
+    const words=$("#article-body").text().split(" ").length;$(".read-time").text(Math.max(1,Math.ceil(words/130))+" min read").css("visibility","visible");});
+  $(document).on("click",function(e){if(!($(".dropdown-holder").has(e.target).length||$(".logo").has(e.target).length))turnOffDrop();
+    if(!$(e.target).closest('.dropdown-toggle, .user-nav, .dropdown-menu').length){$(".dropdown-menu[aria-expanded=true]").attr("aria-expanded","false");$(".user-nav[aria-expanded=true]").attr("aria-expanded","false");}});
+  $(".dropdown-toggle").on("click",function(e){$(".dropdown-menu[aria-expanded=true]").not($(this).siblings(".dropdown-menu")).attr("aria-expanded","false");turnOffDrop();$(this).siblings(".dropdown-menu").attr("aria-expanded",(i,v)=>v==="false");e.stopPropagation();});
+  $(".icon-menu").on("click",function(e){$(".dropdown-menu[aria-expanded=true]").attr("aria-expanded","false");turnOffDrop();$(".user-nav").attr("aria-expanded",(i,v)=>v==="false");e.stopPropagation();});
 </script>
 
-<!-- ===== Dashboard logic (vanilla, self-contained) ===== -->
+<!-- ===================== Analytics app (vanilla, self-contained) ===================== -->
 <script>
 (function(){
-  /* prev = October 2026, cur = November 2026 (verbatim from the official pages) */
-  const D = {
-    macro: {
-      rs:   { oct:{total:23333, f2p:21372, mem:1961},    nov:{total:29522, f2p:27958, mem:1564} },
-      osrs: { oct:{total:138702, f2p:119969, mem:18733}, nov:{total:168727, f2p:150362, mem:18365} }
-    }
-  };
-  const comb = { oct:{ total:162035, f2p:141341, mem:20694 }, nov:{ total:198249, f2p:178320, mem:19929 } };
-  const fmt = n => n.toLocaleString('en-US');
-  const pct = (a,b) => (b-a)/a*100;
-  function chip(a,b){ const delta=b-a,p=pct(a,b),down=delta<0;
-    return {cls:down?'down':'up', html:`${down?'&#9660;':'&#9650;'} ${p>0?'+':'−'}${Math.abs(p).toFixed(1)}% · ${delta>0?'+':'−'}${fmt(Math.abs(delta))}`}; }
-
-  /* KPI tiles. Tone set to 'note' this month; the shifts are a mixed picture (bans up, wealth and RWT down). */
-  const kpiDefs = [
-    { label:'Total macro bans', val:'198,249', prev:'162,035', dir:'up', tone:'note', pctTxt:'+22.3%', deltaTxt:'+36,214',
-      tip:'All botting and automation bans across RS and OSRS. October 162,035 to November 198,249, a second straight monthly rise.' },
-    { label:'F2P macro bans', val:'178,320', prev:'141,341', dir:'up', tone:'note', pctTxt:'+26.2%', deltaTxt:'+36,979',
-      tip:'Free-to-play macro bans, RS + OSRS. Up 26% and the main driver of the increase, now 90% of all bans.' },
-    { label:'RWT bans', val:'15,554', prev:'19,436', dir:'down', tone:'note', pctTxt:'−20.0%', deltaTxt:'−3,882',
-      tip:'Real-world-trading bans, RS + OSRS combined. Down 20% as focus stays on clearing free-to-play bots rather than gold farmers.' },
-    { label:'OSRS wealth removed', val:'2.98T', prev:'3.96T', dir:'down', tone:'note', pctTxt:'−24.7%', deltaTxt:'−0.98T',
-      tip:'In-game gold removed from OSRS via enforcement. Down to 2.98T, a second monthly fall.' },
+  "use strict";
+  /* ---------- RAW DATA: one record per published month. Add a month = add one row.
+       Set `year` on each row (e.g. year:2027 once January 2027 data arrives) so labels and
+       quarterly roll-ups stay correct across year boundaries. ---------- */
+  const RAW = [
+    {label:"Jul", year:2026, q:"Q3", rs:[23241,21023,2218], osrs:[159791,140011,19780], rwt:[412,18302], reports:107000, mutes:2663, wealth:[468,4.68]},
+    {label:"Aug", year:2026, q:"Q3", rs:[22412,20512,1900], osrs:[125803,111712,14090], rwt:[522,19750], reports:137000, mutes:2032, wealth:[845,3.96]},
+    {label:"Sep", year:2026, q:"Q3", rs:[25088,23139,1949], osrs:[96051,69746,26305],   rwt:[355,19343], reports:107000, mutes:2150, wealth:[679,5.90]},
+    {label:"Oct", year:2026, q:"Q4", rs:[23333,21372,1961], osrs:[138702,119969,18733], rwt:[160,19276], reports:104000, mutes:1655, wealth:[69,3.96]},
+    {label:"Nov", year:2026, q:"Q4", rs:[29522,27958,1564], osrs:[168727,150362,18365], rwt:[77,15477],  reports:76000,  mutes:1842, wealth:[21,2.98]}
   ];
-  const kpiEl = document.getElementById('kpis');
-  kpiDefs.forEach(k=>{ const arrow=k.dir==='down'?'&#9660;':'&#9650;'; const el=document.createElement('div'); el.className='card kpi';
-    el.innerHTML = `<div class="k-label">${k.label} <i class="info" data-tip="${k.tip}">i</i></div>
-      <div class="k-val">${k.val}</div><div class="k-prev">was ${k.prev} in October</div>
-      <span class="chip ${k.tone}">${arrow} ${k.pctTxt} · ${k.deltaTxt}</span>`;
-    kpiEl.appendChild(el); });
+  const CATS = [
+    /* categorical palette (validated for the dark surface): blue / magenta / orange / cyan / violet.
+       Deliberately avoids green, yellow and red so a category's colour is never read as good or bad. */
+    {id:"macro",   name:"Macro bans",      hex:"#3E9BF0"},
+    {id:"rwt",     name:"RWT bans",        hex:"#E85FA8"},
+    {id:"reports", name:"Report actions",  hex:"#D9772E"},
+    {id:"mutes",   name:"Chat spam mutes", hex:"#1EA8C2"},
+    {id:"wealth",  name:"Wealth removed",  hex:"#9B7BF0"}
+  ];
+  const CATBY={}; CATS.forEach(c=>CATBY[c.id]=c);
 
-  /* Floating tooltip */
-  const tt = document.getElementById('acx-tt');
-  function showTT(evt,html){ tt.innerHTML=html; tt.style.opacity=1; const pad=14;
-    let x=evt.clientX+pad, y=evt.clientY+pad; if(x+240>window.innerWidth) x=evt.clientX-240-pad;
-    tt.style.left=x+'px'; tt.style.top=y+'px'; }
-  const hideTT = ()=> tt.style.opacity=0;
+  function metrics(r){
+    const macro=r.rs[0]+r.osrs[0], f2p=r.rs[1]+r.osrs[1], mem=r.rs[2]+r.osrs[2];
+    const rwt=r.rwt[0]+r.rwt[1], wealthT=r.wealth[0]/1000+r.wealth[1];
+    return { macro,f2p,mem,rwt,reports:r.reports,mutes:r.mutes,wealthT,
+      rsT:r.rs[0],rsF:r.rs[1],rsM:r.rs[2], osT:r.osrs[0],osF:r.osrs[1],osM:r.osrs[2],
+      rwtRs:r.rwt[0],rwtOs:r.rwt[1], wealthRsT:r.wealth[0]/1000, wealthOsT:r.wealth[1],
+      f2pShare: macro? f2p/macro*100 : 0 };
+  }
+  function sumRaw(list,label,q,year){
+    const b={label,q,year,rs:[0,0,0],osrs:[0,0,0],rwt:[0,0],reports:0,mutes:0,wealth:[0,0]};
+    list.forEach(r=>{ for(let i=0;i<3;i++){b.rs[i]+=r.rs[i];b.osrs[i]+=r.osrs[i];}
+      b.rwt[0]+=r.rwt[0];b.rwt[1]+=r.rwt[1];b.reports+=r.reports;b.mutes+=r.mutes;b.wealth[0]+=r.wealth[0];b.wealth[1]+=r.wealth[1]; });
+    return b;
+  }
+  function buildPeriods(gran){
+    let recs;
+    if(gran==="quarter"){ const order=[],byq={}; RAW.forEach(r=>{ const k=(r.year||2026)+"-"+r.q; if(!byq[k]){byq[k]=[];order.push(k);} byq[k].push(r);});
+      recs=order.map(k=>{ const g=byq[k]; return sumRaw(g,g[0].q,g[0].q,g[0].year||2026); }); }
+    else recs=RAW.map(r=>Object.assign({},r));
+    return recs.map(r=>({label:r.label, full:r.label+" "+(r.year||2026), m:metrics(r)}));
+  }
+  function catVal(cid,m){ switch(cid){case "macro":return m.macro;case "rwt":return m.rwt;case "reports":return m.reports;case "mutes":return m.mutes;case "wealth":return m.wealthT;} return 0; }
 
-  /* Bar chart. group.prev = October value, group.cur = November value. */
-  const svg = document.getElementById('barchart');
-  const NS='http://www.w3.org/2000/svg';
-  const views = {
-    type:{ sub:'RS + OSRS combined · hover any bar for detail',
-      groups:[ {name:'F2P',prev:comb.oct.f2p,cur:comb.nov.f2p}, {name:'Members',prev:comb.oct.mem,cur:comb.nov.mem} ] },
-    game:{ sub:'Total macro bans per game · note the scale differs sharply',
-      groups:[ {name:'OSRS',prev:D.macro.osrs.oct.total,cur:D.macro.osrs.nov.total}, {name:'RS',prev:D.macro.rs.oct.total,cur:D.macro.rs.nov.total} ] }
-  };
-  const COL_GRID='rgba(155,160,171,0.16)', COL_BASE='#3E4759', COL_PREV='#4a5470', COL_CUR='#39ACFF';
-  function drawBars(viewKey){
-    const v=views[viewKey]; document.getElementById('c1sub').textContent=v.sub;
-    while(svg.firstChild) svg.removeChild(svg.firstChild);
-    const W=560,H=300,mL=52,mR=16,mT=14,mB=46, plotW=W-mL-mR, plotH=H-mT-mB;
-    const max=Math.max(...v.groups.flatMap(g=>[g.prev,g.cur]));
-    const step=max>100000?100000:1000; const niceMax=Math.ceil(max/step)*step;
-    const y=val=> mT+plotH-(val/niceMax)*plotH;
-    for(let i=0;i<=4;i++){ const val=niceMax/4*i, yy=y(val);
-      const ln=document.createElementNS(NS,'line'); ln.setAttribute('x1',mL); ln.setAttribute('x2',W-mR);
-      ln.setAttribute('y1',yy); ln.setAttribute('y2',yy); ln.setAttribute('stroke',COL_GRID); ln.setAttribute('stroke-width',1); svg.appendChild(ln);
-      const t=document.createElementNS(NS,'text'); t.setAttribute('x',mL-8); t.setAttribute('y',yy+4);
-      t.setAttribute('text-anchor','end'); t.setAttribute('class','axis-label');
-      t.textContent= val>=1000?(val/1000)+'k':val; svg.appendChild(t); }
-    const base=document.createElementNS(NS,'line'); base.setAttribute('x1',mL); base.setAttribute('x2',W-mR);
-    base.setAttribute('y1',y(0)); base.setAttribute('y2',y(0)); base.setAttribute('stroke',COL_BASE); base.setAttribute('stroke-width',1.5); svg.appendChild(base);
-    const nG=v.groups.length, groupW=plotW/nG, barW=Math.min(58,groupW*0.30), gap=10;
-    v.groups.forEach((g,gi)=>{
-      const cx=mL+groupW*gi+groupW/2;
-      const pairs=[ {key:'October',val:g.prev,color:COL_PREV,x:cx-barW-gap/2}, {key:'November',val:g.cur,color:COL_CUR,x:cx+gap/2} ];
-      pairs.forEach(p=>{
-        const h=y(0)-y(p.val);
-        const r=document.createElementNS(NS,'rect'); r.setAttribute('x',p.x); r.setAttribute('y',y(p.val));
-        r.setAttribute('width',barW); r.setAttribute('height',Math.max(h,0)); r.setAttribute('rx',4);
-        r.setAttribute('fill',p.color); r.setAttribute('class','bar');
-        const c=chip(g.prev,g.cur);
-        r.addEventListener('mousemove', e=> showTT(e, `<b>${g.name} &middot; ${p.key} 2026</b><br>${fmt(p.val)} macro bans<br><span class="mut">Group change October to November:</span><br><span class="d ${c.cls}">${c.html}</span>`));
-        r.addEventListener('mouseleave', hideTT); svg.appendChild(r);
-        if(p.key==='November'){ const t=document.createElementNS(NS,'text'); t.setAttribute('x',p.x+barW/2);
-          t.setAttribute('y',y(p.val)-6); t.setAttribute('text-anchor','middle'); t.setAttribute('class','val-label');
-          t.textContent= p.val>=1000?(p.val/1000).toFixed(p.val>=100000?0:1)+'k':fmt(p.val); svg.appendChild(t); }
-      });
-      const gl=document.createElementNS(NS,'text'); gl.setAttribute('x',cx); gl.setAttribute('y',H-mB+22);
-      gl.setAttribute('text-anchor','middle'); gl.setAttribute('class','grp-label'); gl.textContent=g.name; svg.appendChild(gl);
+  const fmtInt=n=>Math.round(n).toLocaleString("en-US");
+  function fmtVal(cid,v){ return cid==="wealth"? (+v).toFixed(2)+"T" : fmtInt(v); }
+  function fmtPct(p){ const s=p>0?"+":(p<0?"\u2212":""); return s+Math.abs(p).toFixed(1)+"%"; }
+  function fmtDelta(cid,d){ const s=d>0?"+":"\u2212"; return cid==="wealth"? s+Math.abs(d).toFixed(2)+"T" : s+fmtInt(Math.abs(d)); }
+  function shortDelta(cid,d){ const s=d>=0?"+":"\u2212", a=Math.abs(d);
+    if(cid==="wealth") return s+a.toFixed(2)+"T"; if(a>=1e6) return s+(a/1e6).toFixed(2)+"M"; if(a>=1e3) return s+(a/1e3).toFixed(1)+"k"; return s+Math.round(a); }
+  function shortNum(v){ if(v>=1e6) return (v/1e6).toFixed(1)+"M"; if(v>=1e3) return Math.round(v/1e3)+"k"; return Math.round(v); }
+  function breakdown(cid,m){
+    if(cid==="macro") return [["Total",fmtInt(m.macro)],["F2P",fmtInt(m.f2p)+" ("+m.f2pShare.toFixed(1)+"%)"],["Members",fmtInt(m.mem)],["RS",fmtInt(m.rsT)],["OSRS",fmtInt(m.osT)]];
+    if(cid==="rwt") return [["Total",fmtInt(m.rwt)],["OSRS",fmtInt(m.rwtOs)],["RS",fmtInt(m.rwtRs)]];
+    if(cid==="wealth") return [["Total",m.wealthT.toFixed(2)+"T"],["OSRS",m.wealthOsT.toFixed(2)+"T"],["RS",m.wealthRsT.toFixed(2)+"T"]];
+    if(cid==="reports") return [["Report actions",fmtInt(m.reports)]];
+    if(cid==="mutes") return [["Chat spam mutes",fmtInt(m.mutes)]];
+    return [];
+  }
+
+  const state={ gran:"month", selPeriod:null, selCat:null, selMetric:null };
+  let P=buildPeriods(state.gran);
+  const NS="http://www.w3.org/2000/svg";
+  const el=id=>document.getElementById(id);
+  const svgEl=(n,a)=>{const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);return e;};
+  const tt=el("acx-tt");
+  function showTT(evt,html){ tt.innerHTML=html; tt.style.opacity=1; const pad=14; let x=evt.clientX+pad,y=evt.clientY+pad;
+    if(x+280>window.innerWidth)x=evt.clientX-280-pad; if(y+170>window.innerHeight)y=Math.max(8,evt.clientY-160); tt.style.left=x+"px"; tt.style.top=y+"px"; }
+  const hideTT=()=>tt.style.opacity=0;
+  function focusedCat(){ return state.selMetric? state.selMetric.cat : (state.selCat||"macro"); }
+  function activeIdx(){ return state.selPeriod!=null? state.selPeriod : P.length-1; }
+  function periodWord(){ return state.gran==="quarter"?"quarter":"month"; }
+  function filtered(){ return state.selCat||state.selPeriod!=null||state.selMetric; }
+  /* the series currently plotted: a specific sliced metric, else the focused category total */
+  function currentSeries(){
+    if(state.selMetric){ const r=state.selMetric; return {label:r.label, cat:r.cat, hex:CATBY[r.cat].hex, get:r.get, sliced:true}; }
+    const cid=focusedCat(); return {label:CATBY[cid].name, cat:cid, hex:CATBY[cid].hex, get:m=>catVal(cid,m), sliced:false};
+  }
+  function peakIdxBy(getFn){ let bi=0,bv=-Infinity; P.forEach((p,i)=>{const v=getFn(p.m); if(v>bv){bv=v;bi=i;}}); return bi; }
+  function trendBy(getFn){ const v0=getFn(P[0].m), vN=getFn(P[P.length-1].m), d=vN-v0; return {up:d>=0, pc:v0?d/v0*100:0}; }
+
+  function render(){
+    P=buildPeriods(state.gran);
+    if(state.selPeriod!=null && state.selPeriod>P.length-1) state.selPeriod=null;
+    renderControls(); renderSelbar(); renderKpis(); renderLineSeg(); renderLine(); renderMom(); renderComp(); renderStory(); renderTable();
+  }
+  function renderControls(){
+    document.querySelectorAll('#acx-dash .seg[data-ctl="gran"] button').forEach(b=>b.setAttribute("aria-pressed", b.dataset.v===state.gran));
+  }
+  function renderSelbar(){
+    const s=currentSeries();
+    if(!filtered()){ el("selText").innerHTML=`<span class="lead-txt">Showing all ${periodWord()}s \u00b7 plotting <b style="color:#fff">${s.label}</b></span>`; }
+    else { let h=`<span class="lead-txt">Filtered to:</span> `;
+      if(state.selPeriod!=null) h+=`<span class="pill">${P[state.selPeriod].full}</span>`;
+      if(state.selMetric) h+=`<span class="pill">${state.selMetric.label} \u00b7 ${CATBY[state.selMetric.cat].name}</span>`;
+      else if(state.selCat) h+=`<span class="pill">${CATBY[state.selCat].name}</span>`;
+      el("selText").innerHTML=h; }
+    el("resetBtn").disabled=!filtered();
+  }
+
+  function renderKpis(){
+    const host=el("kpis"); host.innerHTML=""; const i=activeIdx(), m=P[i].m, pm=i>0?P[i-1].m:null, fc=focusedCat();
+    const defs=[
+      {cid:"macro",label:"Total macro bans",val:fmtInt(m.macro),sub:"F2P share "+m.f2pShare.toFixed(1)+"%"},
+      {cid:"rwt",label:"RWT bans",val:fmtInt(m.rwt),sub:"real-world trading"},
+      {cid:"reports",label:"Report actions",val:fmtInt(m.reports),sub:"player-report actions"},
+      {cid:"mutes",label:"Chat spam mutes",val:fmtInt(m.mutes),sub:"spam / scam mutes"},
+      {cid:"wealth",label:"Wealth removed",val:m.wealthT.toFixed(2)+"T",sub:"in-game GP"}
+    ];
+    defs.forEach(d=>{
+      const cur=catVal(d.cid,m), prev=pm?catVal(d.cid,pm):null; let chip;
+      if(prev!=null){ const dd=cur-prev, pc=prev?dd/prev*100:0, cls=dd>0?"up":(dd<0?"down":"flat"), ar=dd>0?"\u25B2":(dd<0?"\u25BC":"\u2022"); chip=`<span class="chip ${cls}">${ar} ${fmtPct(pc)}</span>`; }
+      else chip=`<span class="chip flat">baseline</span>`;
+      const node=document.createElement("div");
+      node.className="card kpi"+(d.cid===fc?" sel":"")+(state.selCat&&d.cid!==state.selCat?" dim":"");
+      node.innerHTML=(d.cid===fc?`<span class="line-tag">Plotted</span>`:"")+
+        `<div class="k-label"><span class="k-dot" style="background:${CATBY[d.cid].hex}"></span>${d.label}</div>
+         <div class="k-val">${d.val}</div><div class="k-sub">${d.sub}</div>${chip}`;
+      node.addEventListener("click",()=>toggleCat(d.cid));
+      host.appendChild(node);
     });
   }
-  drawBars('type');
-  document.querySelectorAll('#acx-dash .toolbar button').forEach(b=> b.addEventListener('click', ()=>{
-    document.querySelectorAll('#acx-dash .toolbar button').forEach(x=>x.setAttribute('aria-pressed','false'));
-    b.setAttribute('aria-pressed','true'); drawBars(b.dataset.view);
-  }));
-  window.addEventListener('resize', ()=> drawBars(document.querySelector('#acx-dash .toolbar button[aria-pressed="true"]').dataset.view));
 
-  /* Donuts */
-  function donut(label,share,total){ const r=42,c=2*Math.PI*r,off=c*(1-share/100);
-    return `<div style="text-align:center;"><svg viewBox="0 0 110 110" width="120" height="120" role="img" aria-label="${label} F2P share ${share}%">
-      <circle cx="55" cy="55" r="${r}" fill="none" stroke="rgba(155,160,171,0.16)" stroke-width="14"/>
-      <circle cx="55" cy="55" r="${r}" fill="none" stroke="#39ACFF" stroke-width="14" stroke-linecap="round"
-        stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 55 55)"/>
-      <text x="55" y="52" text-anchor="middle" style="fill:#fff;font-size:20px;font-weight:750;">${share}%</text>
-      <text x="55" y="68" text-anchor="middle" style="fill:#9BA0AB;font-size:9px;">F2P</text></svg>
-      <div style="font-size:13px;font-weight:600;margin-top:2px;color:#fff;">${label}</div>
-      <div style="font-size:11.5px;color:#9BA0AB;font-variant-numeric:tabular-nums;">${fmt(total)} total</div></div>`; }
-  document.getElementById('donuts').innerHTML = donut('October 2026',87.2,comb.oct.total)+donut('November 2026',90.0,comb.nov.total);
+  /* ---------- SINGLE-LINE CHART ---------- */
+  function renderLine(){
+    const svg=el("lineChart"); while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const s=currentSeries(), cid=s.cat, c=CATBY[cid];
+    el("lineTitle").textContent=s.label+" over time";
+    el("lineSub").textContent= s.sliced
+      ? periodWord()+"ly "+s.label+" ("+c.name+"), with the change marked on each point. Click a point to filter; clear this slice in the table."
+      : periodWord()+"ly totals, with the change marked on each point. Click a metric tile above to plot another category, or a table row to slice; click a point to filter.";
+    const wrap=svg.parentNode;
+    const W=Math.max(360, Math.round(wrap.clientWidth)||720), H=Math.max(260, Math.round(wrap.clientHeight)||340);
+    svg.setAttribute("viewBox","0 0 "+W+" "+H);
+    const mL=52,mR=20,mT=24,mB=42, pw=W-mL-mR, ph=H-mT-mB, n=P.length;
+    const xAt=i=> n===1? mL+pw/2 : mL+pw*(i/(n-1));
+    const spacing= n>1? pw/(n-1): pw;                 /* px between points */
+    const tickEvery= spacing<46? 2 : 1;               /* thin x-axis labels when crowded (12 months on a narrow page) */
+    const labelEvery= spacing>=66? 1 : spacing>=42? 2 : 3; /* thin the per-point change labels when crowded */
+    const vals=P.map(p=>s.get(p.m)); const dmin=Math.min(...vals), dmax=Math.max(...vals), span=(dmax-dmin)||dmax||1;
+    /* framed (non-zero) baseline so the line uses the full height instead of hugging the top */
+    let ymin=Math.max(0, dmin-span*0.45), ymax=dmax+span*0.28; if(ymax<=ymin) ymax=ymin+1;
+    const yAt=v=> mT+ph-((v-ymin)/(ymax-ymin))*ph;
+    for(let g=0;g<=4;g++){ const val=ymin+(ymax-ymin)*g/4, yy=yAt(val);
+      svg.appendChild(svgEl("line",{x1:mL,x2:W-mR,y1:yy,y2:yy,class:"gridline"}));
+      const t=svgEl("text",{x:mL-8,y:yy+3.5,"text-anchor":"end",class:"axis-label"}); t.textContent= cid==="wealth"? val.toFixed(1)+"T" : shortNum(val); svg.appendChild(t); }
+    P.forEach((p,i)=>{ if(tickEvery>1 && i%tickEvery!==0 && i!==n-1 && activeIdx()!==i) return;
+      const t=svgEl("text",{x:xAt(i),y:H-mB+22,"text-anchor":"middle",class:"axis-label per-tick"+(activeIdx()===i?" sel":"")});
+      t.textContent=p.label; t.style.cursor="pointer"; t.addEventListener("click",()=>togglePeriod(i)); svg.appendChild(t); });
+    if(state.selPeriod!=null){ const gx=xAt(state.selPeriod); svg.appendChild(svgEl("line",{x1:gx,x2:gx,y1:mT,y2:mT+ph,stroke:"rgba(57,172,255,.35)","stroke-width":1,"stroke-dasharray":"3 3"})); }
+    const dpath=vals.map((v,i)=>(i?"L":"M")+xAt(i).toFixed(1)+" "+yAt(v).toFixed(1)).join(" ");
+    svg.appendChild(svgEl("path",{d:dpath,class:"serie-line",stroke:c.hex,"stroke-linejoin":"round","stroke-linecap":"round"}));
+    vals.forEach((v,i)=>{
+      const cx=xAt(i),cy=yAt(v),isSel=activeIdx()===i, m=P[i].m, pm=i>0?P[i-1].m:null;
+      const dd= pm!=null? v-s.get(pm):null, pc= pm?dd/s.get(pm)*100:null;
+      const dot=svgEl("circle",{cx,cy,r:isSel?5:3.4,fill:c.hex,stroke:"#0B111A","stroke-width":isSel?2.4:1.6,class:"dot"});
+      dot.addEventListener("mousemove",e=>{
+        let h=`<b>${s.label} \u00b7 ${P[i].full}</b>`;
+        if(s.sliced){ h+=`<br><span class="mut">Value:</span> ${fmtVal(cid,v)}`;
+          const tot=catVal(cid,m); if(cid!=="reports"&&cid!=="mutes"&&tot) h+=`<br><span class="mut">Share of ${c.name}:</span> ${(v/tot*100).toFixed(1)}%`; }
+        else breakdown(cid,m).forEach(r=> h+=`<br><span class="mut">${r[0]}:</span> ${r[1]}`);
+        if(dd!=null){ const cls=dd>0?"up":"down"; h+=`<br><span class="mut">vs ${P[i-1].full}:</span> <span class="d ${cls}">${dd>0?"\u25B2":"\u25BC"} ${fmtPct(pc)} (${fmtDelta(cid,dd)})</span>`; }
+        showTT(e,h);
+      });
+      dot.addEventListener("mouseleave",hideTT); dot.addEventListener("click",ev=>{ev.stopPropagation();togglePeriod(i);});
+      svg.appendChild(dot);
+      const showLabel= dd!=null && (i%labelEvery===0 || i===n-1 || isSel);
+      if(showLabel){ const up=dd>0; let ly=cy-13; if(ly<mT+8) ly=cy+20;
+        const g=svgEl("text",{x:cx,y:ly,"text-anchor":"middle",class:"val-label",fill:up?"#FF7790":"#45F8CD"});
+        g.textContent=(up?"\u25B2 ":"\u25BC ")+shortDelta(cid,dd); svg.appendChild(g); }
+    });
+  }
 
-  /* Table */
-  const rows=[ {g:'Macro bans (botting)'},
-    ['RS Total',23333,29522],['RS F2P',21372,27958],['RS Members',1961,1564],
-    ['OSRS Total',138702,168727],['OSRS F2P',119969,150362],['OSRS Members',18733,18365],
-    ['Combined total',162035,198249],
-    {g:'RWT bans (real-world trading)'},['RS',160,77],['OSRS',19276,15477],['Combined',19436,15554],
-    {g:'Other enforcement'},['Report action messages',104000,76000],['Chat spam mutes',1655,1842],
-    {g:'Wealth removed (GP)'},['RS',69,21,'B'],['OSRS',3.96,2.98,'T'] ];
-  const tb=document.querySelector('#datatable tbody');
-  rows.forEach(r=>{ const tr=document.createElement('tr');
-    if(r.g){ tr.className='group-row'; tr.innerHTML=`<td colspan="5">${r.g}</td>`; tb.appendChild(tr); return; }
-    const [name,prev,cur,unit]=r, delta=cur-prev, p=pct(prev,cur), down=delta<0, u=unit||'';
-    const dCls=down?'t-down':'t-up';
-    const dTxt = unit ? `${delta>0?'+':'−'}${(+Math.abs(delta).toFixed(2))}${u}` : `${delta>0?'+':'−'}${fmt(Math.abs(delta))}`;
-    tr.innerHTML=`<td>${name}</td><td>${unit?prev+u:fmt(prev)}</td><td>${unit?cur+u:fmt(cur)}</td>
-      <td class="${dCls}">${dTxt}</td><td class="${dCls}">${p>0?'+':'−'}${Math.abs(p).toFixed(1)}%</td>`;
-    tb.appendChild(tr); });
+  /* ---------- MoM change panel ---------- */
+  function renderMom(){
+    const svg=el("momChart"); while(svg.firstChild) svg.removeChild(svg.firstChild);
+    const i=activeIdx(); el("momTitle").textContent="Change vs previous "+periodWord();
+    if(i===0){ el("momSub").textContent=P[i].full+" is the baseline, no prior "+periodWord()+" to compare.";
+      const t=svgEl("text",{x:186,y:120,"text-anchor":"middle",class:"axis-label"}); t.textContent="No previous period"; svg.appendChild(t); return; }
+    el("momSub").textContent=P[i].full+" vs "+P[i-1].full+" \u00b7 percent change by category. Click a bar to focus that category.";
+    const m=P[i].m, pm=P[i-1].m;
+    const data=CATS.map(c=>{const cur=catVal(c.id,m),prev=catVal(c.id,pm),pc=prev?(cur-prev)/prev*100:0;return{c,pc,cur,prev};});
+    const W=372,H=250,mL=108,mR=54,mT=8,mB=8, pw=W-mL-mR, rowH=(H-mT-mB)/data.length;
+    const maxAbs=Math.max(10,...data.map(d=>Math.abs(d.pc))); const zero=mL+pw/2, xAt=p=>zero+(p/maxAbs)*(pw/2);
+    svg.appendChild(svgEl("line",{x1:zero,x2:zero,y1:mT,y2:H-mB,stroke:"var(--line)","stroke-width":1}));
+    data.forEach((d,ri)=>{ const cy=mT+rowH*ri+rowH/2, bh=Math.min(18,rowH*0.5), x1=Math.min(zero,xAt(d.pc)), w=Math.abs(xAt(d.pc)-zero);
+      const dim=state.selCat&&state.selCat!==d.c.id;
+      const r=svgEl("rect",{x:x1,y:cy-bh/2,width:Math.max(w,1.5),height:bh,rx:3,fill:d.c.hex,class:"mbar"+(dim?" dim":"")});
+      r.addEventListener("mousemove",e=>showTT(e,`<b>${d.c.name} \u00b7 ${P[i].full}</b><br><span class="mut">vs ${P[i-1].full}:</span> <span class="d ${d.pc>0?"up":"down"}">${fmtPct(d.pc)}</span><br>${fmtVal(d.c.id,d.prev)} \u2192 ${fmtVal(d.c.id,d.cur)}`));
+      r.addEventListener("mouseleave",hideTT); r.addEventListener("click",ev=>{ev.stopPropagation();toggleCat(d.c.id);});
+      svg.appendChild(r);
+      const lab=svgEl("text",{x:mL-10,y:cy+3.5,"text-anchor":"end",class:"grp-label","font-size":"10.5px",opacity:dim?.4:1}); lab.textContent=d.c.name; svg.appendChild(lab);
+      const vl=svgEl("text",{x:W-2,y:cy+3.5,"text-anchor":"end",class:"val-label",fill:d.c.hex,opacity:dim?.45:1}); vl.textContent=fmtPct(d.pc); svg.appendChild(vl);
+    });
+  }
+
+  /* ---------- Composition ---------- */
+  function renderComp(){
+    const host=el("compBody"); host.innerHTML=""; const i=activeIdx(), m=P[i].m, cid=focusedCat(), c=CATBY[cid];
+    el("compTitle").textContent=c.name+" composition"; let segs;
+    if(cid==="macro"){ segs=[{name:"F2P",v:m.f2p,hex:"#3E9BF0"},{name:"Members",v:m.mem,hex:"#86C6F6"},{name:"RS",v:m.rsT,hex:"#2A6FB8"},{name:"OSRS",v:m.osT,hex:"#A9D4F7"}];
+      el("compSub").textContent=P[i].full+" \u00b7 by account type and by game. Click a segment to cross-filter."; }
+    else if(cid==="rwt"){ segs=[{name:"OSRS",v:m.rwtOs,hex:"#E85FA8"},{name:"RS",v:m.rwtRs,hex:"#F3A6CC"}]; el("compSub").textContent=P[i].full+" \u00b7 by game. Click a segment to cross-filter."; }
+    else if(cid==="wealth"){ segs=[{name:"OSRS",v:m.wealthOsT,hex:"#9B7BF0"},{name:"RS",v:m.wealthRsT,hex:"#C6B4F7"}]; el("compSub").textContent=P[i].full+" \u00b7 by game. Click a segment to cross-filter."; }
+    else { segs=[{name:"All games",v:catVal(cid,m),hex:c.hex}]; el("compSub").textContent=P[i].full+" \u00b7 all-games total, no split published."; }
+    const maxv=Math.max(...segs.map(s=>s.v))||1, selSegs= state.selMetric&&state.selMetric.cat===cid? (state.selMetric.segs||[]) : null;
+    segs.forEach(s=>{ const row=document.createElement("div");
+      const lit= selSegs? selSegs.indexOf(s.name)>=0 : true;
+      row.className="comprow"+(!lit?" dim":"");
+      const vtxt= cid==="wealth"? s.v.toFixed(2)+"T" : fmtInt(s.v);
+      row.innerHTML=`<div class="nm">${s.name}</div><div class="track"><div class="fillb" style="width:${(s.v/maxv*100).toFixed(1)}%;background:${s.hex}"></div></div><div class="vv">${vtxt}</div>`;
+      const segRow= TROWS.find(r=>r.cat===cid && r.segs && r.segs.length===1 && r.segs[0]===s.name);
+      if(segRow) row.addEventListener("click",()=>selectMetric(segRow));
+      host.appendChild(row); });
+  }
+
+  function biggestMover(i){ if(i===0) return null; const m=P[i].m,pm=P[i-1].m; let best=null;
+    CATS.forEach(c=>{const cur=catVal(c.id,m),prev=catVal(c.id,pm),pc=prev?(cur-prev)/prev*100:0; if(!best||Math.abs(pc)>Math.abs(best.pc)) best={c,pc};}); return best; }
+
+  /* ---------- Game / Account quick segment toggles over the chart ---------- */
+  function sameSet(a,b){ return a.length===b.length && a.every(x=>b.indexOf(x)>=0); }
+  function resolveSlice(cat,game,acct){
+    if(cat==="macro"){ const segs=[]; if(game==="rs")segs.push("RS"); else if(game==="osrs")segs.push("OSRS");
+      if(acct==="f2p")segs.push("F2P"); else if(acct==="mem")segs.push("Members");
+      if(!segs.length) return null; return TROWS.find(r=>r.cat==="macro"&&r.segs&&sameSet(r.segs,segs))||null; }
+    if(cat==="rwt"||cat==="wealth"){ if(game==="all") return null; const g= game==="rs"?"RS":"OSRS";
+      return TROWS.find(r=>r.cat===cat&&r.segs&&r.segs.length===1&&r.segs[0]===g)||null; }
+    return null;
+  }
+  function currentSeg(){ const r=state.selMetric; if(!r||!r.segs) return {game:"all",acct:"all"};
+    return { game: r.segs.indexOf("RS")>=0?"rs": r.segs.indexOf("OSRS")>=0?"osrs":"all",
+             acct: r.segs.indexOf("F2P")>=0?"f2p": r.segs.indexOf("Members")>=0?"mem":"all" }; }
+  function applySeg(game,acct){ const cat=focusedCat(), row=resolveSlice(cat,game,acct);
+    state.selMetric=row||null;
+    if(row) state.selCat=cat; else state.selCat= cat==="macro"? null : cat;
+    render(); }
+  function segGroup(label,opts,cur,onPick){
+    const wrap=document.createElement("div"); wrap.className="seggrp";
+    const lab=document.createElement("span"); lab.className="seglab"; lab.textContent=label; wrap.appendChild(lab);
+    const bar=document.createElement("div"); bar.className="segbar";
+    opts.forEach(o=>{ const btn=document.createElement("button"); btn.textContent=o[1]; btn.setAttribute("aria-pressed", o[0]===cur);
+      btn.addEventListener("click",()=>onPick(o[0])); bar.appendChild(btn); });
+    wrap.appendChild(bar); return wrap;
+  }
+  function renderLineSeg(){
+    const host=el("lineSeg"), cat=focusedCat(), seg=currentSeg(); host.innerHTML="";
+    const hasGame= cat==="macro"||cat==="rwt"||cat==="wealth", hasAcct= cat==="macro";
+    if(!hasGame){ const n=document.createElement("span"); n.className="segnote"; n.textContent="No game or account split is published for "+CATBY[cat].name.toLowerCase()+"."; host.appendChild(n); return; }
+    host.appendChild(segGroup("Game",[["all","Both"],["rs","RS"],["osrs","OSRS"]], seg.game, g=>applySeg(g, hasAcct?seg.acct:"all")));
+    if(hasAcct) host.appendChild(segGroup("Account",[["all","All"],["f2p","F2P"],["mem","Members"]], seg.acct, a=>applySeg(seg.game,a)));
+  }
+
+  /* ---------- In-depth analysis story ---------- */
+  const ORD=["","first","second","third","fourth","fifth","sixth","seventh","eighth","ninth","tenth","eleventh","twelfth"];
+  function streakOf(getFn,i){ if(i<=0) return {len:0,dir:0}; const dir=Math.sign(getFn(P[i].m)-getFn(P[i-1].m)); if(!dir) return {len:1,dir:0};
+    let len=0; for(let k=i;k>0;k--){ if(Math.sign(getFn(P[k].m)-getFn(P[k-1].m))===dir) len++; else break; } return {len,dir}; }
+  function pc2(a,b){ return a? (b-a)/a*100:0; }
+  function emPc(p){ const s=p>0?"+":(p<0?"\u2212":""); return `<span class="${p>=0?'em-up':'em-dn'}">${s}${Math.abs(p).toFixed(1)}%</span>`; }
+  function pw(){ return periodWord(); }
+
+  function renderStory(){
+    const cid=focusedCat(), i=activeIdx();
+    const st= cid==="macro" ? storyMacro(i) : storyCat(cid,i);
+    el("storySec").textContent = (pw()==="quarter"?"Quarterly":"Monthly")+" analysis"+(cid!=="macro"?" \u00b7 "+CATBY[cid].name:"");
+    const eb= st.dir>0 ? {bg:"rgba(28,229,182,.14)",fg:"#45F8CD",ar:"\u25B2"} : st.dir<0 ? {bg:"rgba(57,172,255,.14)",fg:"#7FD2FF",ar:"\u25BC"} : {bg:"rgba(155,160,171,.14)",fg:"#B4B8C0",ar:"\u25CF"};
+    const colsplit = st.paras.length>1;
+    const body = colsplit
+      ? `<div class="scols"><div>${st.paras[0]}</div><div>${st.paras.slice(1).join("")}</div></div>`
+      : st.paras.join("");
+    el("story").innerHTML =
+      `<div class="eyebrow" style="background:${eb.bg};color:${eb.fg}">${eb.ar} ${st.tag}</div>`+
+      `<h3>${st.headline}</h3>`+ body +
+      (st.kicker?`<p class="skicker">${st.kicker}</p>`:"");
+  }
+
+  function storyMacro(i){
+    const m=P[i].m, PW=pw();
+    if(i===0){
+      return { dir:0, tag:"Setting the baseline", headline:`${P[i].full} sets the ${PW==="quarter"?"quarterly":"monthly"} baseline`,
+        paras:[
+          `<p>Macro bans open the record at <b>${fmtInt(m.macro)}</b> in ${P[i].full}, split <b>${fmtInt(m.rsT)}</b> on RuneScape and <b>${fmtInt(m.osT)}</b> on Old School. Free-to-play accounts already make up <b>${m.f2pShare.toFixed(1)}%</b> of everything the botting detection catches, the signature of high-volume, low-cost automation.</p>`,
+          `<p>Around the botting work, the team also logged <b>${fmtInt(m.rwt)}</b> real-world-trading bans and <b>${fmtInt(m.reports)}</b> report-driven actions, muted <b>${fmtInt(m.mutes)}</b> spammers, and pulled <b>${m.wealthT.toFixed(2)}T</b> of gold out of the economy. Every ${PW} that follows is measured against this starting line.</p>`
+        ], kicker:`Use the tiles, chart and table above to replot any category or breakdown; this analysis follows whatever you have in focus.` };
+    }
+    const pm=P[i-1].m;
+    const macPc=pc2(pm.macro,m.macro), rsPc=pc2(pm.rsT,m.rsT), osPc=pc2(pm.osT,m.osT), fPc=pc2(pm.f2p,m.f2p);
+    const rwtPc=pc2(pm.rwt,m.rwt), repPc=pc2(pm.reports,m.reports), weaPc=pc2(pm.wealthT,m.wealthT);
+    const up=macPc>=0, st=streakOf(x=>x.macro,i);
+    /* streak / reversal clause */
+    let streakP="";
+    if(st.len>=2 && st.dir===(up?1:-1)) streakP=`, the ${ORD[st.len]} straight ${PW}ly ${up?"increase":"decline"}`;
+    else if(i>=2){ const prevPc=pc2(P[i-2].m.macro,pm.macro); if(prevPc&&Math.sign(prevPc)!==Math.sign(macPc)) streakP=`, reversing ${prevPc>=0?"the rise":"the drop"} of ${P[i-1].label}`; }
+    /* game split */
+    const bothSame=Math.sign(rsPc)===Math.sign(osPc);
+    const gameP= bothSame
+      ? `both games ${up?"climbed":"fell"} together \u2014 OSRS ${emPc(osPc)} and RS ${emPc(rsPc)}`
+      : `the games pulled apart \u2014 OSRS ${emPc(osPc)} while RS ${emPc(rsPc)}`;
+    /* prior-month character */
+    let priorP="";
+    if(i>=2){ const p2=P[i-2].m; const domPrev=Math.abs(pm.osT-p2.osT)>Math.abs(pm.rsT-p2.rsT)?"OSRS":"RuneScape"; priorP=` ${P[i-1].label}'s swing had been mostly ${domPrev}, but this ${PW} `; }
+    const f2pTail = m.f2pShare>=80 ? ` The ${up?"rise":"fall"} is still almost entirely free-to-play bots.` : "";
+    const para1=`<p>Macro bans ${up?"rose":"fell"} ${emPc(macPc)} in ${P[i].full} (${fmtInt(pm.macro)} to <b>${fmtInt(m.macro)}</b>)${streakP}.${priorP? priorP+gameP : " "+(gameP.charAt(0).toUpperCase()+gameP.slice(1))}.${f2pTail}</p>`;
+    /* para 2 */
+    const curShare=m.f2pShare, prevShare=pm.f2pShare;
+    const others=[rwtPc,repPc,weaPc], sameCt=others.filter(p=>Math.sign(p)===Math.sign(macPc)).length;
+    const otherLead= sameCt<=1 ? `The other enforcement lines moved the other way` : `The other enforcement lines largely moved in step`;
+    let interp;
+    if(up && curShare>=80 && rwtPc<0 && weaPc<0) interp=`The shape of it is a growing wave of low-value, free-to-play bots being cleared out, rather than fresh pressure on high-value gold farming.`;
+    else if(up && rwtPc>=0 && weaPc>=0) interp=`Enforcement is climbing across the board this ${PW} \u2014 botting, real-world trading and gold removal all rising together.`;
+    else if(!up && rwtPc<0 && repPc<0) interp=`Pressure eased on almost every front this ${PW}, so the dip looks broad rather than a gap in any single detection system.`;
+    else interp=`Botting and the money-side metrics are pointing in different directions this ${PW}, worth watching as the next months land.`;
+    const para2=`<p>Free-to-play bans ${fPc>=0?"jumped":"fell"} ${emPc(fPc)} and F2P's share of all bans ${curShare>=prevShare?"reached":"eased to"} <b>${curShare.toFixed(1)}%</b> (from ${prevShare.toFixed(1)}%). ${otherLead}: RWT bans ${emPc(rwtPc)}, report actions ${emPc(repPc)}, and wealth removed ${weaPc>=0?"rose":"fell"} ${emPc(weaPc)} to <b>${m.wealthT.toFixed(2)}T</b> (OSRS ${m.wealthOsT.toFixed(2)}T). ${interp}</p>`;
+    /* tag + headline */
+    const domGame=Math.abs(osPc)>Math.abs(rsPc)?"OSRS":"RuneScape";
+    let tag,headline;
+    if(up && st.len>=2){ tag="The botting surge accelerates"; headline= bothSame?`A ${ORD[st.len]} straight rise, now across both games`:`A ${ORD[st.len]} straight rise, led by ${domGame}`; }
+    else if(up){ tag="Botting ticks back up"; headline=`Macro bans climb ${Math.abs(macPc).toFixed(1)}% in ${P[i].full}`; }
+    else if(!up && st.len>=2){ tag="Botting keeps retreating"; headline=`A ${ORD[st.len]} straight fall in macro bans`; }
+    else { tag="Botting eases this "+PW; headline=`Macro bans fall ${Math.abs(macPc).toFixed(1)}% in ${P[i].full}`; }
+    const CARD=["zero","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve"];
+    const nWord= P.length<CARD.length? CARD[P.length] : P.length;
+    const kicker=`Across the ${nWord} ${PW}s on record, macro bans have moved from <b>${fmtInt(P[0].m.macro)}</b> to <b>${fmtInt(P[P.length-1].m.macro)}</b>, with free-to-play accounts never below <b>${Math.min(...P.map(p=>p.m.f2pShare)).toFixed(0)}%</b> of the total.`;
+    return { dir: up?1:-1, tag, headline, paras:[para1,para2], kicker };
+  }
+
+  function storyCat(cid,i){
+    const c=CATBY[cid], m=P[i].m, PW=pw(), nm=c.name;
+    const g=x=>catVal(cid,x);
+    if(i===0){ return { dir:0, tag:"Setting the baseline", headline:`${nm} \u00b7 ${P[i].full} baseline`,
+      paras:[`<p>${nm} start the record at <b>${fmtVal(cid,g(m))}</b> in ${P[i].full}. Later ${PW}s are read against this figure; use the chart's points and the table to drill into how it splits by game and account type.</p>`] }; }
+    const pm=P[i-1].m, chg=pc2(g(pm),g(m)), up=chg>=0, st=streakOf(g,i);
+    let streakP=""; if(st.len>=2 && st.dir===(up?1:-1)) streakP=`, the ${ORD[st.len]} straight ${PW}ly ${up?"rise":"fall"}`;
+    /* game split where available */
+    let split="";
+    if(cid==="rwt") split=` The bans stay overwhelmingly Old School: <b>${fmtInt(m.rwtOs)}</b> on OSRS versus <b>${fmtInt(m.rwtRs)}</b> on RuneScape.`;
+    else if(cid==="wealth") split=` OSRS accounts for <b>${m.wealthOsT.toFixed(2)}T</b> of the total against <b>${(m.wealthRsT).toFixed(2)}T</b> on RuneScape.`;
+    const para1=`<p>${nm} ${up?"rose":"fell"} ${emPc(chg)} in ${P[i].full} (${fmtVal(cid,g(pm))} to <b>${fmtVal(cid,g(m))}</b>)${streakP}.${split}</p>`;
+    /* context para vs macro + trend */
+    const macPc=pc2(pm.macro,m.macro), tr=trendBy(g), peak=P[peakIdxBy(g)].label;
+    let ctx;
+    if(cid==="wealth") ctx=`Gold removal is the clearest read on real-world trading pressure: with RWT bans ${pc2(pm.rwt,m.rwt)>=0?"up":"down"} ${Math.abs(pc2(pm.rwt,m.rwt)).toFixed(1)}% the same ${PW}, the money side of cheating looks ${chg<0&&pc2(pm.rwt,m.rwt)<0?"calmer than the botting numbers suggest":"worth watching alongside the botting wave"}.`;
+    else if(cid==="rwt") ctx=`Set against macro bans (${macPc>=0?"up":"down"} ${Math.abs(macPc).toFixed(1)}% this ${PW}), real-world trading is a much smaller but higher-value target \u2014 the accounts here move real money rather than farm low-value resources.`;
+    else if(cid==="reports") ctx=`Report-driven actions track how much the player base is flagging, a complement to the automated botting detection; they peaked in ${peak} and have trended ${tr.up?"up":"down"} ${Math.abs(tr.pc).toFixed(0)}% across the record.`;
+    else ctx=`Chat-spam mutes mostly catch scam and advertising spam tied to gold selling; they peaked in ${peak} and sit ${tr.up?"up":"down"} ${Math.abs(tr.pc).toFixed(0)}% since ${P[0].label}.`;
+    const para2=`<p>${ctx}</p>`;
+    const tag= up ? `${nm} climbing` : `${nm} easing`;
+    return { dir: up?1:-1, tag, headline:`${nm} ${up?"rose":"fell"} ${Math.abs(chg).toFixed(1)}% in ${P[i].full}`, paras:[para1,para2] };
+  }
+
+  /* ---------- Detailed breakdown table ---------- */
+  const TROWS=[
+    {grp:"Macro bans (botting)",cat:"macro"},
+    {cat:"macro",segs:["RS"],label:"RS Total",get:m=>m.rsT,fmt:"int"},
+    {cat:"macro",segs:["RS","F2P"],label:"RS F2P",get:m=>m.rsF,fmt:"int"},
+    {cat:"macro",segs:["RS","Members"],label:"RS Members",get:m=>m.rsM,fmt:"int"},
+    {cat:"macro",segs:["OSRS"],label:"OSRS Total",get:m=>m.osT,fmt:"int"},
+    {cat:"macro",segs:["OSRS","F2P"],label:"OSRS F2P",get:m=>m.osF,fmt:"int"},
+    {cat:"macro",segs:["OSRS","Members"],label:"OSRS Members",get:m=>m.osM,fmt:"int"},
+    {cat:"macro",segs:["F2P"],label:"Combined F2P",get:m=>m.f2p,fmt:"int"},
+    {cat:"macro",segs:["Members"],label:"Combined Members",get:m=>m.mem,fmt:"int"},
+    {cat:"macro",label:"Combined total",get:m=>m.macro,fmt:"int"},
+    {grp:"RWT bans (real-world trading)",cat:"rwt"},
+    {cat:"rwt",segs:["RS"],label:"RS",get:m=>m.rwtRs,fmt:"int"},
+    {cat:"rwt",segs:["OSRS"],label:"OSRS",get:m=>m.rwtOs,fmt:"int"},
+    {cat:"rwt",label:"Combined",get:m=>m.rwt,fmt:"int"},
+    {grp:"Other enforcement"},
+    {cat:"reports",label:"Report action messages",get:m=>m.reports,fmt:"int"},
+    {cat:"mutes",label:"Chat spam mutes",get:m=>m.mutes,fmt:"int"},
+    {grp:"Wealth removed (GP)",cat:"wealth"},
+    {cat:"wealth",segs:["RS"],label:"RS",get:m=>m.wealthRsT,fmt:"T"},
+    {cat:"wealth",segs:["OSRS"],label:"OSRS",get:m=>m.wealthOsT,fmt:"T"},
+    {cat:"wealth",label:"Combined",get:m=>m.wealthT,fmt:"T"}
+  ];
+  function cellFmt(f,v){ return f==="T"? (+v).toFixed(2)+"T" : fmtInt(v); }
+  function renderTable(){
+    const thead=el("dthead"), tb=el("dtbody"); thead.innerHTML=""; tb.innerHTML="";
+    const ai=activeIdx();
+    const htr=document.createElement("tr");
+    let hcells=`<th>Metric</th>`;
+    P.forEach((p,i)=>{ hcells+=`<th data-pi="${i}" class="${ai===i?"colsel":""}">${p.full}</th>`; });
+    htr.innerHTML=hcells; thead.appendChild(htr);
+    htr.querySelectorAll("th[data-pi]").forEach(th=>th.addEventListener("click",()=>togglePeriod(+th.dataset.pi)));
+    const sc=state.selCat;
+    TROWS.forEach(row=>{
+      if(row.grp){ const tr=document.createElement("tr");
+        const gdim=sc&&row.cat&&row.cat!==sc;
+        tr.className="group-row"+(gdim?" gdim":"");
+        tr.innerHTML=`<td>${row.grp}</td>`+P.map(()=>`<td></td>`).join(""); tb.appendChild(tr); return; }
+      let dim,on;
+      if(state.selMetric){ dim= row.cat!==state.selMetric.cat; on= row===state.selMetric; }
+      else if(sc){ dim= row.cat!==sc; on=!dim; }
+      else { dim=false; on=false; }
+      const tr=document.createElement("tr"); tr.className="datarow"+(dim?" rowdim":"")+(on?" rowon":"");
+      let cells=`<td>${row.label}</td>`;
+      P.forEach((p,i)=>{ const cur=row.get(p.m); const pm=i>0?P[i-1].m:null;
+        let mom=""; if(pm){ const prev=row.get(pm), dd=cur-prev, pc=prev?dd/prev*100:0, cls=dd>0?"up":(dd<0?"down":"flat"); mom=`<span class="mom ${cls}">${fmtPct(pc)}</span>`; }
+        cells+=`<td class="${ai===i?"colsel":""}">${cellFmt(row.fmt,cur)}${mom}</td>`; });
+      tr.innerHTML=cells; tr.addEventListener("click",()=>selectMetric(row)); tb.appendChild(tr);
+    });
+  }
+
+  /* ---------- interactions ---------- */
+  function toggleCat(cid){ if(state.selCat===cid && !state.selMetric){ state.selCat=null; } else { state.selCat=cid; } state.selMetric=null; render(); }
+  function selectMetric(row){ if(state.selMetric===row){ state.selMetric=null; state.selCat=null; } else { state.selMetric=row; state.selCat=row.cat; } render(); }
+  function togglePeriod(i){ state.selPeriod= state.selPeriod===i? null : i; render(); }
+  function resetAll(){ state.selPeriod=null; state.selCat=null; state.selMetric=null; render(); }
+  document.querySelectorAll('#acx-dash .seg[data-ctl="gran"] button').forEach(b=>b.addEventListener("click",()=>{ state.gran=b.dataset.v; state.selPeriod=null; render(); }));
+  el("resetBtn").addEventListener("click",resetAll);
+  window.addEventListener("resize",()=>{ renderLine(); renderMom(); });
+  window.addEventListener("load",()=>renderLine());
+  render();
+  requestAnimationFrame(()=>renderLine());
+  setTimeout(()=>renderLine(),300);
 })();
+
 </script>
 </body>
 </html>
