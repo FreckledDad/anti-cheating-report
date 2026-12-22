@@ -14,6 +14,35 @@
     integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script>
 
   <style>
+  /* ===================== Self-hosted layout / centering =====================
+     On the live Zendesk site the content is centered by Zendesk's base stylesheet, and
+     the left nav column is filled with the section's article list. When this page is
+     hosted on its own, that nav column is empty (so the content gets pushed right of
+     centre) and the hash-versioned base CSS can stop loading if Zendesk redeploys. These
+     rules centre the content on their own and drop the empty nav column, so the page sits
+     perfectly centred regardless. Adjust --acx-maxw to widen or narrow the content area. */
+  :root { --acx-maxw:1280px; }
+  html, body { margin:0; }
+  main[role="main"] { width:100%; box-sizing:border-box; }
+  main .container { max-width:var(--acx-maxw) !important; margin-left:auto !important; margin-right:auto !important;
+    padding-left:24px !important; padding-right:24px !important; width:100%; box-sizing:border-box; }
+  .category-container { display:block !important; }
+  .category-container .side-nav, #new-nav { display:none !important; }
+  .category-container .article-container { width:100% !important; max-width:100% !important; margin:0 !important; float:none !important; }
+  .article, .article-info, .article-content, .article-body { width:100% !important; max-width:100% !important; box-sizing:border-box; }
+
+  /* PSA banner (fan-made notice) — full-width strip at the top, like the official page's PSA.
+     Self-contained so it renders the same whether or not the theme CSS loads. */
+  #psa-container { width:100%; }
+  #psa-container .psa-banner--red { background:#B3261E; color:#fff; border-bottom:1px solid rgba(0,0,0,.18); }
+  #psa-container .psa-inner { max-width:var(--acx-maxw); margin:0 auto; padding:11px 24px; box-sizing:border-box;
+    display:flex; align-items:center; gap:11px; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;
+    font-size:13.5px; line-height:1.5; color:#fff; }
+  #psa-container .psa-icon { flex:none; color:#fff; }
+  #psa-container .psa-inner strong { font-weight:800; }
+  #psa-container .psa-inner a { color:#fff; text-decoration:underline; }
+  @media (max-width:600px){ #psa-container .psa-inner { align-items:flex-start; font-size:13px; } }
+
   /* ===================== Scoped analytics dashboard ===================== */
   #acx-dash {
     --card:#212736; --card-2:#262d40; --line:#3E4759; --border:rgba(155,160,171,0.20);
@@ -230,7 +259,14 @@
 <div class="dropdown-holder" id="dropdown-holder"><div class="dropdown-body"><div class="dropdown-container">
   <div class="dropdown-products" id="dropdown-products"></div><div class="dropdown-footer" id="dropdown-footer"></div>
 </div></div></div>
-<div class="psa-container" id="psa-container"></div>
+<div class="psa-container" id="psa-container">
+  <div class="psa-banner psa-banner--red" role="note">
+    <div class="psa-inner">
+      <svg class="psa-icon" viewBox="0 0 24 24" width="19" height="19" aria-hidden="true"><path fill="currentColor" d="M12 2 1 21h22L12 2Zm0 5.5a1 1 0 0 1 1 1V14a1 1 0 0 1-2 0V8.5a1 1 0 0 1 1-1Zm0 9.25a1.25 1.25 0 1 1 0 2.5 1.25 1.25 0 0 1 0-2.5Z"/></svg>
+      <span><strong>Fan-made page by Freckled Dad.</strong> This is an unofficial, community-built recreation of the Anti-Cheating Statistics. It is not affiliated with, endorsed by, or maintained by Jagex. &ldquo;RuneScape&rdquo; and &ldquo;Old School RuneScape&rdquo; are trademarks of Jagex Ltd.</span>
+    </div>
+  </div>
+</div>
 
 <!-- ============================ MAIN ============================ -->
 <main role="main">
